@@ -19,6 +19,15 @@
   .logo { font-size: 28px; font-weight: bold; color: #ff6b1a; letter-spacing: -1px; cursor: pointer; }
   .logo span { color: #fff; }
   
+  /* SEARCH BAR */
+  .search-container { position: relative; }
+  .search-input {
+    background: rgba(255,255,255,0.1); border: 1px solid #444;
+    padding: 8px 15px; border-radius: 20px; color: white; width: 200px;
+    outline: none; transition: 0.3s;
+  }
+  .search-input:focus { background: rgba(255,255,255,0.2); border-color: #ff6b1a; width: 250px; }
+
   /* HERO SECTION */
   .hero {
     height: 75vh; position: relative;
@@ -90,7 +99,6 @@
     box-shadow: 0 0 30px rgba(255,107,26,0.2);
   }
   
-  /* TASTO INDIETRO/CHIUDI MIGLIORATO */
   .close-btn { 
     position: absolute; top: -50px; right: 0; 
     color: white; font-size: 16px; cursor: pointer;
@@ -100,6 +108,22 @@
   .close-btn:hover { background: #ff6b1a; }
 
   iframe, video { width: 100%; aspect-ratio: 16/9; border: none; }
+
+  /* SCHERMATA PASSWORD */
+  #loginScreen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #000; z-index: 9999; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .login-box { text-align: center; }
+  .login-box input {
+    padding: 10px; border-radius: 5px; border: 1px solid #444;
+    background: #1a1a1a; color: white; margin-bottom: 10px; width: 250px;
+  }
+  .login-box button {
+    padding: 10px 20px; background: #ff6b1a; color: white; border: none;
+    border-radius: 5px; cursor: pointer; font-weight: bold;
+  }
 
   @media (max-width: 768px) {
     .hero { padding: 0 20px; height: 60vh; }
@@ -111,8 +135,23 @@
 </head>
 <body>
 
-<header onclick="window.scrollTo({top:0, behavior:'smooth'})">
-  <div class="logo">Stream<span>Box</span></div>
+<!-- SCHERMATA LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h1 style="color:#ff6b1a; margin-bottom:20px;">StreamBox</h1>
+    <p style="margin-bottom:15px; color:#888;">Inserisci la password per accedere</p>
+    <input type="password" id="passInput" placeholder="Password...">
+    <br>
+    <button onclick="checkPass()">Entra</button>
+    <p id="errorMsg" style="color:red; margin-top:10px; display:none;">Password errata!</p>
+  </div>
+</div>
+
+<header>
+  <div class="logo" onclick="window.scrollTo({top:0, behavior:'smooth'})">Stream<span>Box</span></div>
+  <div class="search-container">
+    <input type="text" class="search-input" id="searchBar" placeholder="Cerca film..." oninput="cercaVideo()">
+  </div>
 </header>
 
 <!-- HERO DINAMICO -->
@@ -135,13 +174,29 @@
 <!-- PLAYER MODALE -->
 <div class="modal" id="playerModal">
   <div class="player-box">
-    <!-- TASTO INDIETRO -->
     <div class="close-btn" onclick="closePlayer()">⬅ Indietro / Chiudi</div>
     <div id="videoContainer"></div>
   </div>
 </div>
 
 <script>
+  let allVideos = []; // Salva tutti i video qui per la ricerca
+
+  function checkPass() {
+    const pass = document.getElementById('passInput').value;
+    if(pass === "iosonoladmin") {
+      document.getElementById('loginScreen').style.display = 'none';
+      sessionStorage.setItem('auth', 'true'); // Ricorda il login per questa sessione
+    } else {
+      document.getElementById('errorMsg').style.display = 'block';
+    }
+  }
+
+  // Se l'utente ha già messo la password in questa sessione, salta il login
+  if(sessionStorage.getItem('auth') === 'true') {
+    document.getElementById('loginScreen').style.display = 'none';
+  }
+
   function getEmbedUrl(url) {
     let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
     if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
@@ -153,8 +208,8 @@
   fetch('videos.json')
     .then(response => response.json())
     .then(data => {
-      const grid = document.getElementById('videoGrid');
-      grid.innerHTML = '';
+      allVideos = data; // Salva i dati
+      renderVideos(data);
       
       if (data.length > 0) {
         const lastVideo = data[data.length - 1];
@@ -164,30 +219,46 @@
         heroBtn.style.display = 'inline-flex';
         heroBtn.onclick = () => openPlayer(lastVideo.link);
       }
-
-      data.forEach(video => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.onclick = () => openPlayer(video.link);
-        
-        const imgUrl = video.copertina || 'https://via.placeholder.com/300x450/222/ff6b1a?text=No+Image';
-        
-        card.innerHTML = `
-          <div class="thumb">
-            <img src="${imgUrl}" alt="${video.titolo}">
-            <div class="play-icon">▶</div>
-          </div>
-          <div class="info">
-            <div class="title">${video.titolo}</div>
-            <div class="cat">${video.categoria}</div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
     })
     .catch(err => {
       document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
     });
+
+  function renderVideos(list) {
+    const grid = document.getElementById('videoGrid');
+    grid.innerHTML = '';
+    
+    if(list.length === 0) {
+      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center;">Nessun video trovato.</p>';
+      return;
+    }
+
+    list.forEach(video => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.onclick = () => openPlayer(video.link);
+      
+      const imgUrl = video.copertina || 'https://via.placeholder.com/300x450/222/ff6b1a?text=No+Image';
+      
+      card.innerHTML = `
+        <div class="thumb">
+          <img src="${imgUrl}" alt="${video.titolo}">
+          <div class="play-icon">▶</div>
+        </div>
+        <div class="info">
+          <div class="title">${video.titolo}</div>
+          <div class="cat">${video.categoria}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function cercaVideo() {
+    const query = document.getElementById('searchBar').value.toLowerCase();
+    const filtered = allVideos.filter(v => v.titolo.toLowerCase().includes(query));
+    renderVideos(filtered);
+  }
 
   function openPlayer(link) {
     const modal = document.getElementById('playerModal');
@@ -201,11 +272,8 @@
     document.getElementById('videoContainer').innerHTML = '';
   }
 
-  // Chiudi con il tasto ESC
   document.addEventListener('keydown', function(event) {
-    if (event.key === "Escape") {
-      closePlayer();
-    }
+    if (event.key === "Escape") closePlayer();
   });
 </script>
 </body>
