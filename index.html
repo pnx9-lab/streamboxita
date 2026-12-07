@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StreamBox</title>
+<title>StreamBoxIta</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -20,12 +20,10 @@
   
   .header-left { display: flex; align-items: center; gap: 20px; }
   
-  /* TASTO INDIETRO NAVIGAZIONE */
   .back-btn {
     background: rgba(255,255,255,0.1); border: none; color: white;
     width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
-    display: none; /* Nascosto di default */
-    align-items: center; justify-content: center; font-size: 20px;
+    display: none; align-items: center; justify-content: center; font-size: 20px;
     transition: 0.3s; backdrop-filter: blur(5px);
   }
   .back-btn:hover { background: #ff6b1a; transform: scale(1.1); }
@@ -34,7 +32,6 @@
   .logo { font-size: 28px; font-weight: bold; color: #ff6b1a; letter-spacing: -1px; cursor: pointer; }
   .logo span { color: #fff; }
   
-  /* SEARCH BAR */
   .search-container { position: relative; }
   .search-input {
     background: rgba(255,255,255,0.1); border: 1px solid #444;
@@ -43,7 +40,7 @@
   }
   .search-input:focus { background: rgba(255,255,255,0.2); border-color: #ff6b1a; width: 250px; }
 
-  /* HERO SECTION CON SLIDER */
+  /* HERO SECTION */
   .hero {
     height: 80vh; position: relative;
     display: flex; align-items: center; padding: 0 60px;
@@ -106,28 +103,71 @@
   .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { font-size: 11px; color: #888; margin-top: 5px; text-transform: uppercase; }
 
-  /* MODAL PLAYER */
+  /* MODAL PLAYER CON TASTO INDIETRO INTEGRATO */
   .modal {
     display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.98); z-index: 1000; align-items: center; justify-content: center;
   }
   .modal.active { display: flex; }
   
-  .player-box { 
-    width: 90%; max-width: 1000px; position: relative; 
-    background: #000; border-radius: 10px; overflow: hidden; 
-    box-shadow: 0 0 30px rgba(255,107,26,0.2);
+  .player-wrapper { 
+    width: 90%; max-width: 1100px; position: relative; 
   }
   
-  .close-btn { 
-    position: absolute; top: -50px; right: 0; 
-    color: white; font-size: 16px; cursor: pointer;
-    background: #333; padding: 8px 20px; border-radius: 20px;
-    display: flex; align-items: center; gap: 8px; transition: 0.3s;
+  /* Contenitore video con bordo arancione glow */
+  .video-frame {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(255,107,26,0.3);
+    background: #000;
   }
-  .close-btn:hover { background: #ff6b1a; }
+  
+  iframe, video { width: 100%; aspect-ratio: 16/9; border: none; display: block; }
 
-  iframe, video { width: 100%; aspect-ratio: 16/9; border: none; }
+  /* TASTO INDIETRO SUL PLAYER (in basso a sinistra sopra i controlli) */
+  .player-back-btn {
+    position: absolute;
+    bottom: 60px; /* Sopra la barra dei controlli nativa */
+    left: 20px;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .player-back-btn:hover {
+    background: #ff6b1a;
+    border-color: #ff6b1a;
+    transform: scale(1.05);
+  }
+
+  /* TASTO CHIUDI IN ALTO A DESTRA */
+  .player-close-btn {
+    position: absolute;
+    top: -50px;
+    right: 0;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    background: #333;
+    padding: 8px 20px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.3s;
+  }
+  .player-close-btn:hover { background: #ff6b1a; }
 
   /* SCHERMATA PASSWORD */
   #loginScreen {
@@ -150,6 +190,7 @@
     .hero h1 { font-size: 36px; }
     .section { padding: 20px; }
     .thumb { height: 250px; }
+    .player-back-btn { bottom: 50px; left: 10px; padding: 8px 15px; font-size: 12px; }
   }
 </style>
 </head>
@@ -169,7 +210,6 @@
 
 <header>
   <div class="header-left">
-    <!-- TASTO INDIETRO NAVIGAZIONE -->
     <button class="back-btn" id="navBackBtn" onclick="resetView()">⬅</button>
     <div class="logo" onclick="resetView()">Stream<span>Box</span></div>
   </div>
@@ -178,7 +218,7 @@
   </div>
 </header>
 
-<!-- HERO DINAMICO (SLIDER) -->
+<!-- HERO DINAMICO -->
 <div class="hero" id="heroSection">
   <div class="hero-bg" id="heroBg"></div>
   <div class="hero-content">
@@ -198,9 +238,19 @@
 
 <!-- PLAYER MODALE -->
 <div class="modal" id="playerModal">
-  <div class="player-box">
-    <div class="close-btn" onclick="closePlayer()">⬅ Indietro / Chiudi</div>
-    <div id="videoContainer"></div>
+  <div class="player-wrapper">
+    <!-- Tasto Chiudi in alto -->
+    <div class="player-close-btn" onclick="closePlayer()">✕ Chiudi</div>
+    
+    <!-- Frame Video con Tasto Indietro integrato -->
+    <div class="video-frame">
+      <div id="videoContainer"></div>
+      
+      <!-- TASTO INDIETRO SOPRA IL VIDEO (in basso a sinistra) -->
+      <button class="player-back-btn" onclick="closePlayer()">
+        ⬅ Torna alla lista
+      </button>
+    </div>
   </div>
 </div>
 
@@ -283,7 +333,7 @@
     
     if(query.length > 0) {
       hero.style.display = 'none';
-      backBtn.classList.add('visible'); // Mostra tasto indietro
+      backBtn.classList.add('visible');
       clearInterval(heroInterval);
       
       const filtered = allVideos.filter(v => v.titolo.toLowerCase().includes(query));
@@ -298,7 +348,7 @@
     document.getElementById('searchBar').value = '';
     document.getElementById('heroSection').style.display = 'flex';
     document.getElementById('listTitle').textContent = 'Tutti i Video';
-    document.getElementById('navBackBtn').classList.remove('visible'); // Nascondi tasto indietro
+    document.getElementById('navBackBtn').classList.remove('visible');
     startHeroSlider();
     renderVideos(allVideos);
   }
@@ -309,7 +359,7 @@
     grid.innerHTML = '';
     
     if(list.length === 0) {
-      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato con questo nome.</p>';
+      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato.</p>';
       return;
     }
 
@@ -334,27 +384,46 @@
     });
   }
 
-  // --- PLAYER ---
+  // --- FUNZIONE EMBED (QUELLA CHE MANCAVA!) ---
   function getEmbedUrl(url) {
+    // YouTube standard
     let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
     if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+    
+    // Vimeo
     let vm = url.match(/vimeo\.com\/(\d+)/);
     if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+    
+    // Link diretti MP4/WebM
+    if (url.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) return url;
+    
+    // Fallback: prova come iframe generico (per VixCloud, ecc.)
     return url;
   }
 
+  // --- PLAYER ---
   function openPlayer(link) {
     const modal = document.getElementById('playerModal');
     const container = document.getElementById('videoContainer');
-    container.innerHTML = `<iframe src="${getEmbedUrl(link)}" allowfullscreen></iframe>`;
+    
+    const embedUrl = getEmbedUrl(link);
+    
+    // Se è un file video diretto usa <video>, altrimenti <iframe>
+    if (link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) {
+      container.innerHTML = `<video src="${embedUrl}" controls autoplay style="width:100%; aspect-ratio:16/9;"></video>`;
+    } else {
+      container.innerHTML = `<iframe src="${embedUrl}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+    }
+    
     modal.classList.add('active');
   }
 
   function closePlayer() {
     document.getElementById('playerModal').classList.remove('active');
-    document.getElementById('videoContainer').innerHTML = '';
+    document.getElementById('videoContainer').innerHTML = ''; // Ferma il video
   }
 
+  // Chiudi player con ESC
   document.addEventListener('keydown', function(event) {
     if (event.key === "Escape") closePlayer();
   });
