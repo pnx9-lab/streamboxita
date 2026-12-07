@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamBox - GitHub Edition</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  body { background: #0a0a0a; color: #fff; }
+  
+  header { padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); position: fixed; width: 100%; z-index: 10; backdrop-filter: blur(5px); }
+  .logo { font-size: 24px; font-weight: bold; color: #ff6b1a; }
+  
+  .hero { height: 40vh; background: linear-gradient(to bottom, #1a1a1a, #0a0a0a); display: flex; align-items: center; justify-content: center; text-align: center; margin-top: 60px; }
+  .hero h1 { font-size: 3em; }
+  
+  .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+  
+  .card { background: #151515; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.3s; border: 1px solid #222; }
+  .card:hover { transform: translateY(-5px); border-color: #ff6b1a; }
+  .thumb { height: 130px; background: #222; display: flex; align-items: center; justify-content: center; font-size: 50px; color: #444; }
+  .info { padding: 15px; }
+  .cat { font-size: 11px; color: #ff6b1a; text-transform: uppercase; font-weight: bold; }
+  
+  /* PLAYER MODALE */
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 1000; align-items: center; justify-content: center; }
+  .modal.active { display: flex; }
+  .player-box { width: 90%; max-width: 1000px; position: relative; }
+  .close-btn { position: absolute; top: -40px; right: 0; color: white; font-size: 30px; cursor: pointer; }
+  iframe { width: 100%; aspect-ratio: 16/9; border: none; }
+</style>
+</head>
+<body>
+
+<header><div class="logo">StreamBox</div></header>
+
+<div class="hero">
+  <h1>La tua Libreria</h1>
+</div>
+
+<div class="container">
+  <div class="grid" id="videoGrid">Caricamento...</div>
+</div>
+
+<div class="modal" id="playerModal">
+  <div class="player-box">
+    <div class="close-btn" onclick="closePlayer()">✕ Chiudi</div>
+    <div id="videoContainer"></div>
+  </div>
+</div>
+
+<script>
+  // Funzione per convertire i link in embed
+  function getEmbedUrl(url) {
+    let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+    if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+    
+    let vm = url.match(/vimeo\.com\/(\d+)/);
+    if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+    
+    return url; // Per link diretti o altri player
+  }
+
+  // Carica i dati dal file JSON
+  fetch('videos.json')
+    .then(response => response.json())
+    .then(data => {
+      const grid = document.getElementById('videoGrid');
+      grid.innerHTML = '';
+      
+      data.forEach(video => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.onclick = () => openPlayer(video.link);
+        
+        card.innerHTML = `
+          <div class="thumb">▶</div>
+          <div class="info">
+            <h3 style="font-size: 16px; margin-bottom: 5px;">${video.titolo}</h3>
+            <span class="cat">${video.categoria}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    })
+    .catch(err => {
+      document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json. Controlla che il file esista!</p>';
+    });
+
+  function openPlayer(link) {
+    const modal = document.getElementById('playerModal');
+    const container = document.getElementById('videoContainer');
+    container.innerHTML = `<iframe src="${getEmbedUrl(link)}" allowfullscreen></iframe>`;
+    modal.classList.add('active');
+  }
+
+  function closePlayer() {
+    document.getElementById('playerModal').classList.remove('active');
+    document.getElementById('videoContainer').innerHTML = '';
+  }
+</script>
+</body>
+</html>
