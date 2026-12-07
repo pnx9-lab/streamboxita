@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StreamBoxIta</title>
+<title>StreamBox</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -25,42 +25,48 @@
   .search-input {
     background: rgba(255,255,255,0.1); border: 1px solid #444;
     padding: 8px 15px; border-radius: 20px; color: white; width: 200px;
-    outline: none; transition: 0.3s;
+    outline: none; transition: 0.3s; backdrop-filter: blur(5px);
   }
   .search-input:focus { background: rgba(255,255,255,0.2); border-color: #ff6b1a; width: 250px; }
 
-  /* HERO SECTION */
+  /* HERO SECTION CON SLIDER */
   .hero {
-    height: 75vh; position: relative;
-    background: linear-gradient(to bottom, #1a1a1a, #0a0a0a);
+    height: 80vh; position: relative;
     display: flex; align-items: center; padding: 0 60px;
+    overflow: hidden; transition: opacity 0.5s ease-in-out;
   }
-  .hero::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background: radial-gradient(circle at 70% 50%, rgba(255,107,26,0.1) 0%, transparent 60%);
+  
+  /* Sfondo sfumato che si adatta all'immagine */
+  .hero-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover; background-position: center;
+    filter: brightness(0.4) blur(20px); transform: scale(1.1);
+    z-index: 0; transition: background-image 1s ease-in-out;
   }
+  
   .hero-content { position: relative; z-index: 2; max-width: 600px; }
   .hero-tag { 
     display: inline-block; background: #ff6b1a; color: #fff; 
     padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 15px; 
   }
-  .hero h1 { font-size: 56px; margin-bottom: 15px; line-height: 1.1; }
-  .hero p { font-size: 17px; color: #ccc; margin-bottom: 25px; line-height: 1.5; }
+  .hero h1 { font-size: 60px; margin-bottom: 15px; line-height: 1.1; text-shadow: 2px 2px 10px rgba(0,0,0,0.8); }
+  .hero p { font-size: 18px; color: #ddd; margin-bottom: 25px; line-height: 1.5; text-shadow: 1px 1px 5px rgba(0,0,0,0.8); }
   
   .btn-play {
-    padding: 12px 30px; background: #ff6b1a; color: #fff; border: none;
+    padding: 14px 35px; background: #ff6b1a; color: #fff; border: none;
     border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer;
     display: inline-flex; align-items: center; gap: 10px; transition: 0.3s;
+    box-shadow: 0 4px 15px rgba(255,107,26,0.4);
   }
   .btn-play:hover { background: #ff8533; transform: scale(1.05); }
 
   /* GRIGLIA VIDEO */
-  .section { padding: 20px 60px; }
-  .section-title { font-size: 22px; margin-bottom: 20px; border-left: 4px solid #ff6b1a; padding-left: 10px; }
+  .section { padding: 40px 60px; }
+  .section-title { font-size: 24px; margin-bottom: 25px; border-left: 4px solid #ff6b1a; padding-left: 15px; }
   
   .grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 20px;
+    gap: 25px;
   }
 
   .card {
@@ -149,24 +155,25 @@
 </div>
 
 <header>
-  <div class="logo" onclick="window.scrollTo({top:0, behavior:'smooth'})">Stream<span>Box</span></div>
+  <div class="logo" onclick="resetView()">Stream<span>Box</span></div>
   <div class="search-container">
     <input type="text" class="search-input" id="searchBar" placeholder="Cerca film..." oninput="cercaVideo()">
   </div>
 </header>
 
-<!-- HERO DINAMICO -->
+<!-- HERO DINAMICO (SLIDER) -->
 <div class="hero" id="heroSection">
+  <div class="hero-bg" id="heroBg"></div>
   <div class="hero-content">
-    <span class="hero-tag">🔥 ULTIMO ARRIVO</span>
-    <h1 id="heroTitle">Caricamento libreria...</h1>
+    <span class="hero-tag">🔥 IN EVIDENZA</span>
+    <h1 id="heroTitle">Caricamento...</h1>
     <p id="heroDesc">La tua collezione personale.</p>
     <button class="btn-play" id="heroBtn" style="display:none;">▶ Guarda Ora</button>
   </div>
 </div>
 
-<div class="section">
-  <h2 class="section-title">Tutti i Video</h2>
+<div class="section" id="mainSection">
+  <h2 class="section-title" id="listTitle">Tutti i Video</h2>
   <div class="grid" id="videoGrid">
     <div style="color:#666;">Caricamento in corso...</div>
   </div>
@@ -181,56 +188,111 @@
 </div>
 
 <script>
-  let allVideos = []; // Salva tutti i video qui per la ricerca
+  let allVideos = [];
+  let currentHeroIndex = 0;
+  let heroInterval;
 
+  // --- GESTIONE PASSWORD ---
   function checkPass() {
     const pass = document.getElementById('passInput').value;
     if(pass === "iosonoladmin") {
       document.getElementById('loginScreen').style.display = 'none';
-      sessionStorage.setItem('auth', 'true'); // Ricorda il login per questa sessione
+      sessionStorage.setItem('auth', 'true');
+      initSite(); // Avvia il sito solo dopo il login
     } else {
       document.getElementById('errorMsg').style.display = 'block';
     }
   }
 
-  // Se l'utente ha già messo la password in questa sessione, salta il login
   if(sessionStorage.getItem('auth') === 'true') {
     document.getElementById('loginScreen').style.display = 'none';
+    initSite();
   }
 
-  function getEmbedUrl(url) {
-    let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
-    if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
-    let vm = url.match(/vimeo\.com\/(\d+)/);
-    if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
-    return url;
+  function initSite() {
+    fetch('videos.json')
+      .then(response => response.json())
+      .then(data => {
+        allVideos = data;
+        renderVideos(data);
+        startHeroSlider(); // Avvia lo slider
+      })
+      .catch(err => {
+        document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
+      });
   }
 
-  fetch('videos.json')
-    .then(response => response.json())
-    .then(data => {
-      allVideos = data; // Salva i dati
-      renderVideos(data);
-      
-      if (data.length > 0) {
-        const lastVideo = data[data.length - 1];
-        document.getElementById('heroTitle').textContent = lastVideo.titolo;
-        document.getElementById('heroDesc').textContent = `Categoria: ${lastVideo.categoria}`;
-        const heroBtn = document.getElementById('heroBtn');
-        heroBtn.style.display = 'inline-flex';
-        heroBtn.onclick = () => openPlayer(lastVideo.link);
+  // --- SLIDER HERO ---
+  function updateHero(video) {
+    const hero = document.getElementById('heroSection');
+    const bg = document.getElementById('heroBg');
+    
+    // Effetto dissolvenza semplice
+    hero.style.opacity = 0;
+    
+    setTimeout(() => {
+      if(video.copertina) {
+        bg.style.backgroundImage = `url('${video.copertina}')`;
+      } else {
+        bg.style.backgroundImage = 'linear-gradient(to bottom, #1a1a1a, #0a0a0a)';
       }
-    })
-    .catch(err => {
-      document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
-    });
+      
+      document.getElementById('heroTitle').textContent = video.titolo;
+      document.getElementById('heroDesc').textContent = `Categoria: ${video.categoria}`;
+      
+      const btn = document.getElementById('heroBtn');
+      btn.style.display = 'inline-flex';
+      btn.onclick = () => openPlayer(video.link);
+      
+      hero.style.opacity = 1;
+    }, 500);
+  }
 
+  function startHeroSlider() {
+    if(allVideos.length > 0) {
+      updateHero(allVideos[0]);
+      heroInterval = setInterval(() => {
+        currentHeroIndex = (currentHeroIndex + 1) % allVideos.length;
+        updateHero(allVideos[currentHeroIndex]);
+      }, 6000); // Cambia ogni 6 secondi
+    }
+  }
+
+  // --- RICERCA INTELLIGENTE ---
+  function cercaVideo() {
+    const query = document.getElementById('searchBar').value.toLowerCase().trim();
+    const hero = document.getElementById('heroSection');
+    const listTitle = document.getElementById('listTitle');
+    
+    // Ferma lo slider se stiamo cercando
+    if(query.length > 0) {
+      hero.style.display = 'none'; // Nasconde l'Hero
+      clearInterval(heroInterval);
+      
+      const filtered = allVideos.filter(v => v.titolo.toLowerCase().includes(query));
+      listTitle.textContent = `Risultati per "${query}" (${filtered.length})`;
+      renderVideos(filtered);
+    } else {
+      // Se cancella la ricerca, ripristina tutto
+      hero.style.display = 'flex';
+      listTitle.textContent = 'Tutti i Video';
+      startHeroSlider(); // Riavvia lo slider
+      renderVideos(allVideos);
+    }
+  }
+
+  function resetView() {
+    document.getElementById('searchBar').value = '';
+    cercaVideo();
+  }
+
+  // --- RENDER GRIGLIA ---
   function renderVideos(list) {
     const grid = document.getElementById('videoGrid');
     grid.innerHTML = '';
     
     if(list.length === 0) {
-      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center;">Nessun video trovato.</p>';
+      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato con questo nome.</p>';
       return;
     }
 
@@ -255,10 +317,13 @@
     });
   }
 
-  function cercaVideo() {
-    const query = document.getElementById('searchBar').value.toLowerCase();
-    const filtered = allVideos.filter(v => v.titolo.toLowerCase().includes(query));
-    renderVideos(filtered);
+  // --- PLAYER ---
+  function getEmbedUrl(url) {
+    let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+    if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+    let vm = url.match(/vimeo\.com\/(\d+)/);
+    if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+    return url;
   }
 
   function openPlayer(link) {
