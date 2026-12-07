@@ -17,6 +17,20 @@
     padding: 20px 40px; display: flex; justify-content: space-between; align-items: center;
     z-index: 100; transition: background 0.3s;
   }
+  
+  .header-left { display: flex; align-items: center; gap: 20px; }
+  
+  /* TASTO INDIETRO NAVIGAZIONE */
+  .back-btn {
+    background: rgba(255,255,255,0.1); border: none; color: white;
+    width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+    display: none; /* Nascosto di default */
+    align-items: center; justify-content: center; font-size: 20px;
+    transition: 0.3s; backdrop-filter: blur(5px);
+  }
+  .back-btn:hover { background: #ff6b1a; transform: scale(1.1); }
+  .back-btn.visible { display: flex; }
+
   .logo { font-size: 28px; font-weight: bold; color: #ff6b1a; letter-spacing: -1px; cursor: pointer; }
   .logo span { color: #fff; }
   
@@ -36,7 +50,6 @@
     overflow: hidden; transition: opacity 0.5s ease-in-out;
   }
   
-  /* Sfondo sfumato che si adatta all'immagine */
   .hero-bg {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     background-size: cover; background-position: center;
@@ -155,7 +168,11 @@
 </div>
 
 <header>
-  <div class="logo" onclick="resetView()">Stream<span>Box</span></div>
+  <div class="header-left">
+    <!-- TASTO INDIETRO NAVIGAZIONE -->
+    <button class="back-btn" id="navBackBtn" onclick="resetView()">⬅</button>
+    <div class="logo" onclick="resetView()">Stream<span>Box</span></div>
+  </div>
   <div class="search-container">
     <input type="text" class="search-input" id="searchBar" placeholder="Cerca film..." oninput="cercaVideo()">
   </div>
@@ -198,7 +215,7 @@
     if(pass === "iosonoladmin") {
       document.getElementById('loginScreen').style.display = 'none';
       sessionStorage.setItem('auth', 'true');
-      initSite(); // Avvia il sito solo dopo il login
+      initSite();
     } else {
       document.getElementById('errorMsg').style.display = 'block';
     }
@@ -215,7 +232,7 @@
       .then(data => {
         allVideos = data;
         renderVideos(data);
-        startHeroSlider(); // Avvia lo slider
+        startHeroSlider();
       })
       .catch(err => {
         document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
@@ -227,7 +244,6 @@
     const hero = document.getElementById('heroSection');
     const bg = document.getElementById('heroBg');
     
-    // Effetto dissolvenza semplice
     hero.style.opacity = 0;
     
     setTimeout(() => {
@@ -254,7 +270,7 @@
       heroInterval = setInterval(() => {
         currentHeroIndex = (currentHeroIndex + 1) % allVideos.length;
         updateHero(allVideos[currentHeroIndex]);
-      }, 6000); // Cambia ogni 6 secondi
+      }, 6000);
     }
   }
 
@@ -263,27 +279,28 @@
     const query = document.getElementById('searchBar').value.toLowerCase().trim();
     const hero = document.getElementById('heroSection');
     const listTitle = document.getElementById('listTitle');
+    const backBtn = document.getElementById('navBackBtn');
     
-    // Ferma lo slider se stiamo cercando
     if(query.length > 0) {
-      hero.style.display = 'none'; // Nasconde l'Hero
+      hero.style.display = 'none';
+      backBtn.classList.add('visible'); // Mostra tasto indietro
       clearInterval(heroInterval);
       
       const filtered = allVideos.filter(v => v.titolo.toLowerCase().includes(query));
       listTitle.textContent = `Risultati per "${query}" (${filtered.length})`;
       renderVideos(filtered);
     } else {
-      // Se cancella la ricerca, ripristina tutto
-      hero.style.display = 'flex';
-      listTitle.textContent = 'Tutti i Video';
-      startHeroSlider(); // Riavvia lo slider
-      renderVideos(allVideos);
+      resetView();
     }
   }
 
   function resetView() {
     document.getElementById('searchBar').value = '';
-    cercaVideo();
+    document.getElementById('heroSection').style.display = 'flex';
+    document.getElementById('listTitle').textContent = 'Tutti i Video';
+    document.getElementById('navBackBtn').classList.remove('visible'); // Nascondi tasto indietro
+    startHeroSlider();
+    renderVideos(allVideos);
   }
 
   // --- RENDER GRIGLIA ---
