@@ -3,46 +3,134 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StreamBox - GitHub Edition</title>
+<title>StreamBoxIta</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-  body { background: #0a0a0a; color: #fff; }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
   
-  header { padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); position: fixed; width: 100%; z-index: 10; backdrop-filter: blur(5px); }
-  .logo { font-size: 24px; font-weight: bold; color: #ff6b1a; }
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
   
-  .hero { height: 40vh; background: linear-gradient(to bottom, #1a1a1a, #0a0a0a); display: flex; align-items: center; justify-content: center; text-align: center; margin-top: 60px; }
-  .hero h1 { font-size: 3em; }
+  /* HEADER */
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
+    padding: 20px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100; transition: background 0.3s;
+  }
   
-  .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+  .logo { font-size: 28px; font-weight: bold; color: #ff6b1a; letter-spacing: -1px; }
+  .logo span { color: #fff; }
   
-  .card { background: #151515; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.3s; border: 1px solid #222; }
-  .card:hover { transform: translateY(-5px); border-color: #ff6b1a; }
-  .thumb { height: 130px; background: #222; display: flex; align-items: center; justify-content: center; font-size: 50px; color: #444; }
+  /* HERO SECTION */
+  .hero {
+    height: 75vh;
+    position: relative;
+    background: linear-gradient(to bottom, #1a1a1a, #0a0a0a);
+    display: flex; align-items: center; padding: 0 60px;
+  }
+  
+  .hero::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 70% 50%, rgba(255,107,26,0.1) 0%, transparent 60%);
+  }
+  
+  .hero-content { position: relative; z-index: 2; max-width: 600px; }
+  .hero-tag { 
+    display: inline-block; background: #ff6b1a; color: #fff; 
+    padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 15px; 
+  }
+  .hero h1 { font-size: 56px; margin-bottom: 15px; line-height: 1.1; }
+  .hero p { font-size: 17px; color: #ccc; margin-bottom: 25px; line-height: 1.5; }
+  
+  .btn-play {
+    padding: 12px 30px; background: #ff6b1a; color: #fff; border: none;
+    border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px; transition: 0.3s;
+  }
+  .btn-play:hover { background: #ff8533; transform: scale(1.05); }
+
+  /* GRIGLIA VIDEO */
+  .section { padding: 20px 60px; }
+  .section-title { font-size: 22px; margin-bottom: 20px; border-left: 4px solid #ff6b1a; padding-left: 10px; }
+  
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: #151515; border-radius: 8px; overflow: hidden;
+    cursor: pointer; transition: transform 0.3s, border-color 0.3s;
+    border: 1px solid transparent; position: relative;
+  }
+  .card:hover { transform: translateY(-5px); border-color: #ff6b1a; z-index: 10; }
+  
+  .thumb {
+    height: 120px; background: #222; display: flex;
+    align-items: center; justify-content: center; font-size: 40px; color: #444;
+    position: relative;
+  }
+  
+  .play-icon {
+    position: absolute; opacity: 0; transition: 0.3s;
+    background: rgba(255,107,26,0.9); width: 50px; height: 50px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 20px;
+  }
+  .card:hover .play-icon { opacity: 1; }
+
   .info { padding: 15px; }
-  .cat { font-size: 11px; color: #ff6b1a; text-transform: uppercase; font-weight: bold; }
-  
-  /* PLAYER MODALE */
-  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 1000; align-items: center; justify-content: center; }
+  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat { font-size: 11px; color: #888; margin-top: 5px; text-transform: uppercase; }
+
+  /* MODAL PLAYER */
+  .modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center;
+  }
   .modal.active { display: flex; }
-  .player-box { width: 90%; max-width: 1000px; position: relative; }
-  .close-btn { position: absolute; top: -40px; right: 0; color: white; font-size: 30px; cursor: pointer; }
-  iframe { width: 100%; aspect-ratio: 16/9; border: none; }
+  .player-box { width: 90%; max-width: 1000px; position: relative; background: #000; border-radius: 10px; overflow: hidden; }
+  .close-btn {
+    position: absolute; top: -40px; right: 0; color: white; font-size: 30px; cursor: pointer;
+  }
+  iframe, video { width: 100%; aspect-ratio: 16/9; border: none; }
+
+  @media (max-width: 768px) {
+    .hero { padding: 0 20px; height: 60vh; }
+    .hero h1 { font-size: 36px; }
+    .section { padding: 20px; }
+  }
 </style>
 </head>
 <body>
 
-<header><div class="logo">StreamBox</div></header>
+<header>
+  <div class="logo">Stream<span>Box</span></div>
+</header>
 
-<div class="hero">
-  <h1>La tua Libreria</h1>
+<!-- HERO DINAMICO (Mostra l'ultimo video aggiunto) -->
+<div class="hero" id="heroSection">
+  <div class="hero-content">
+    <span class="hero-tag">🔥 ULTIMO ARRIVO</span>
+    <h1 id="heroTitle">Caricamento libreria...</h1>
+    <p id="heroDesc">La tua collezione personale di contenuti.</p>
+    <button class="btn-play" id="heroBtn" style="display:none;">▶ Guarda Ora</button>
+  </div>
 </div>
 
-<div class="container">
-  <div class="grid" id="videoGrid">Caricamento...</div>
+<div class="section">
+  <h2 class="section-title">Tutti i Video</h2>
+  <div class="grid" id="videoGrid">
+    <div style="color:#666;">Caricamento in corso...</div>
+  </div>
 </div>
 
+<!-- PLAYER MODALE -->
 <div class="modal" id="playerModal">
   <div class="player-box">
     <div class="close-btn" onclick="closePlayer()">✕ Chiudi</div>
@@ -59,7 +147,7 @@
     let vm = url.match(/vimeo\.com\/(\d+)/);
     if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
     
-    return url; // Per link diretti o altri player
+    return url; // Per VixCloud o MP4 diretti
   }
 
   // Carica i dati dal file JSON
@@ -69,23 +157,38 @@
       const grid = document.getElementById('videoGrid');
       grid.innerHTML = '';
       
+      if (data.length > 0) {
+        // Aggiorna la Hero con l'ultimo video della lista
+        const lastVideo = data[data.length - 1];
+        document.getElementById('heroTitle').textContent = lastVideo.titolo;
+        document.getElementById('heroDesc').textContent = `Categoria: ${lastVideo.categoria}`;
+        
+        const heroBtn = document.getElementById('heroBtn');
+        heroBtn.style.display = 'inline-flex';
+        heroBtn.onclick = () => openPlayer(lastVideo.link);
+      }
+
+      // Crea le card
       data.forEach(video => {
         const card = document.createElement('div');
         card.className = 'card';
         card.onclick = () => openPlayer(video.link);
         
         card.innerHTML = `
-          <div class="thumb">▶</div>
+          <div class="thumb">
+            🎬
+            <div class="play-icon">▶</div>
+          </div>
           <div class="info">
-            <h3 style="font-size: 16px; margin-bottom: 5px;">${video.titolo}</h3>
-            <span class="cat">${video.categoria}</span>
+            <div class="title">${video.titolo}</div>
+            <div class="cat">${video.categoria}</div>
           </div>
         `;
         grid.appendChild(card);
       });
     })
     .catch(err => {
-      document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json. Controlla che il file esista!</p>';
+      document.getElementById('videoGrid').innerHTML = '<p style="color:red">Impossibile caricare videos.json. Controlla che il file sia nella stessa cartella.</p>';
     });
 
   function openPlayer(link) {
