@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StreamBoxIta</title>
+<title>StreamBox - Libreria</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
@@ -103,84 +103,76 @@
   .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { font-size: 11px; color: #888; margin-top: 5px; text-transform: uppercase; }
 
-  /* MODAL PLAYER CON TASTO INDIETRO INTEGRATO */
+  /* TASTO ELIMINA (SOLO ADMIN) */
+  .delete-overlay {
+    position: absolute; top: 10px; right: 10px;
+    background: red; color: white; width: 30px; height: 30px;
+    border-radius: 50%; display: none; align-items: center; justify-content: center;
+    font-weight: bold; cursor: pointer; z-index: 20; border: none;
+  }
+  .card.admin-mode .delete-overlay { display: flex; }
+  .delete-overlay:hover { transform: scale(1.1); background: #ff0000; }
+
+  /* MODAL PLAYER */
   .modal {
     display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.98); z-index: 1000; align-items: center; justify-content: center;
   }
   .modal.active { display: flex; }
   
-  .player-wrapper { 
-    width: 90%; max-width: 1100px; position: relative; 
-  }
-  
-  /* Contenitore video con bordo arancione glow */
+  .player-wrapper { width: 90%; max-width: 1100px; position: relative; }
   .video-frame {
-    position: relative;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 0 40px rgba(255,107,26,0.3);
-    background: #000;
+    position: relative; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 0 40px rgba(255,107,26,0.3); background: #000;
   }
-  
   iframe, video { width: 100%; aspect-ratio: 16/9; border: none; display: block; }
 
-  /* TASTO INDIETRO SUL PLAYER (in basso a sinistra sopra i controlli) */
   .player-back-btn {
-    position: absolute;
-    bottom: 60px; /* Sopra la barra dei controlli nativa */
-    left: 20px;
-    background: rgba(0,0,0,0.8);
-    color: white;
-    border: 1px solid rgba(255,255,255,0.3);
-    padding: 10px 20px;
-    border-radius: 30px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 10;
-    transition: all 0.3s;
-    backdrop-filter: blur(10px);
+    position: absolute; bottom: 60px; left: 20px;
+    background: rgba(0,0,0,0.8); color: white; border: 1px solid rgba(255,255,255,0.3);
+    padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 14px;
+    font-weight: bold; display: flex; align-items: center; gap: 8px; z-index: 10;
+    transition: all 0.3s; backdrop-filter: blur(10px);
   }
-  .player-back-btn:hover {
-    background: #ff6b1a;
-    border-color: #ff6b1a;
-    transform: scale(1.05);
-  }
+  .player-back-btn:hover { background: #ff6b1a; border-color: #ff6b1a; }
 
-  /* TASTO CHIUDI IN ALTO A DESTRA */
   .player-close-btn {
-    position: absolute;
-    top: -50px;
-    right: 0;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    background: #333;
-    padding: 8px 20px;
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: 0.3s;
+    position: absolute; top: -50px; right: 0; color: white; font-size: 16px;
+    cursor: pointer; background: #333; padding: 8px 20px; border-radius: 20px;
+    display: flex; align-items: center; gap: 8px; transition: 0.3s;
   }
   .player-close-btn:hover { background: #ff6b1a; }
 
-  /* SCHERMATA PASSWORD */
+  /* SCHERMATA LOGIN / RUOLO */
   #loginScreen {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: #000; z-index: 9999; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
   }
-  .login-box { text-align: center; }
+  .login-box { text-align: center; max-width: 400px; padding: 20px; }
   .login-box input {
-    padding: 10px; border-radius: 5px; border: 1px solid #444;
-    background: #1a1a1a; color: white; margin-bottom: 10px; width: 250px;
+    padding: 12px; border-radius: 5px; border: 1px solid #444;
+    background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%;
+    font-size: 16px; text-align: center;
   }
   .login-box button {
+    padding: 12px 30px; background: #ff6b1a; color: white; border: none;
+    border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%;
+  }
+  .role-info { margin-top: 15px; font-size: 12px; color: #666; }
+
+  /* PANNELLO ADMIN (AGGIUNGI VIDEO) */
+  #adminPanel {
+    display: none; background: #1a1a1a; padding: 20px; margin: 80px 60px 20px;
+    border-radius: 10px; border: 1px solid #ff6b1a;
+  }
+  #adminPanel h3 { color: #ff6b1a; margin-bottom: 15px; }
+  .admin-form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .admin-form input, .admin-form select {
+    padding: 10px; background: #2a2a2a; border: 1px solid #444;
+    color: white; border-radius: 5px; flex: 1; min-width: 150px;
+  }
+  .admin-form button {
     padding: 10px 20px; background: #ff6b1a; color: white; border: none;
     border-radius: 5px; cursor: pointer; font-weight: bold;
   }
@@ -191,6 +183,7 @@
     .section { padding: 20px; }
     .thumb { height: 250px; }
     .player-back-btn { bottom: 50px; left: 10px; padding: 8px 15px; font-size: 12px; }
+    #adminPanel { margin: 80px 20px 20px; }
   }
 </style>
 </head>
@@ -201,10 +194,12 @@
   <div class="login-box">
     <h1 style="color:#ff6b1a; margin-bottom:20px;">StreamBox</h1>
     <p style="margin-bottom:15px; color:#888;">Inserisci la password per accedere</p>
-    <input type="password" id="passInput" placeholder="Password...">
-    <br>
+    <input type="password" id="passInput" placeholder="Password..." onkeypress="if(event.key==='Enter') checkPass()">
     <button onclick="checkPass()">Entra</button>
     <p id="errorMsg" style="color:red; margin-top:10px; display:none;">Password errata!</p>
+    <div class="role-info">
+      Utente: iosonoladmin | Admin: tech2009@
+    </div>
   </div>
 </div>
 
@@ -217,6 +212,22 @@
     <input type="text" class="search-input" id="searchBar" placeholder="Cerca film..." oninput="cercaVideo()">
   </div>
 </header>
+
+<!-- PANNELLO ADMIN (Visibile solo se admin) -->
+<div id="adminPanel">
+  <h3>🛠️ Pannello Admin - Aggiungi Video Privato</h3>
+  <div class="admin-form">
+    <input type="text" id="newTitle" placeholder="Titolo">
+    <input type="text" id="newLink" placeholder="Link Video">
+    <select id="newCat">
+      <option value="Film">Film</option>
+      <option value="Serie">Serie TV</option>
+      <option value="Documentario">Documentario</option>
+    </select>
+    <input type="text" id="newPoster" placeholder="URL Copertina (opzionale)">
+    <button onclick="addVideo()">➕ Aggiungi</button>
+  </div>
+</div>
 
 <!-- HERO DINAMICO -->
 <div class="hero" id="heroSection">
@@ -239,54 +250,116 @@
 <!-- PLAYER MODALE -->
 <div class="modal" id="playerModal">
   <div class="player-wrapper">
-    <!-- Tasto Chiudi in alto -->
     <div class="player-close-btn" onclick="closePlayer()">✕ Chiudi</div>
-    
-    <!-- Frame Video con Tasto Indietro integrato -->
     <div class="video-frame">
       <div id="videoContainer"></div>
-      
-      <!-- TASTO INDIETRO SOPRA IL VIDEO (in basso a sinistra) -->
-      <button class="player-back-btn" onclick="closePlayer()">
-        ⬅ Torna alla lista
-      </button>
+      <button class="player-back-btn" onclick="closePlayer()">⬅ Torna alla lista</button>
     </div>
   </div>
 </div>
 
 <script>
-  let allVideos = [];
+  let currentVideos = []; // Lista attiva (pubblica O privata)
   let currentHeroIndex = 0;
   let heroInterval;
+  let isAdmin = false;
 
-  // --- GESTIONE PASSWORD ---
+  // --- GESTIONE PASSWORD E RUOLI ---
   function checkPass() {
     const pass = document.getElementById('passInput').value;
-    if(pass === "iosonoladmin") {
-      document.getElementById('loginScreen').style.display = 'none';
-      sessionStorage.setItem('auth', 'true');
-      initSite();
+    
+    if(pass === "tech2009@") {
+      isAdmin = true;
+      enterSite();
+    } else if(pass === "iosonoladmin") {
+      isAdmin = false;
+      enterSite();
     } else {
       document.getElementById('errorMsg').style.display = 'block';
     }
   }
 
-  if(sessionStorage.getItem('auth') === 'true') {
+  function enterSite() {
     document.getElementById('loginScreen').style.display = 'none';
-    initSite();
+    sessionStorage.setItem('role', isAdmin ? 'admin' : 'user');
+    
+    // Mostra pannello admin se necessario
+    if(isAdmin) {
+      document.getElementById('adminPanel').style.display = 'block';
+    }
+    
+    loadLibrary();
   }
 
-  function initSite() {
-    fetch('videos.json')
-      .then(response => response.json())
-      .then(data => {
-        allVideos = data;
-        renderVideos(data);
-        startHeroSlider();
-      })
-      .catch(err => {
-        document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
-      });
+  // Controlla sessione esistente al caricamento
+  const savedRole = sessionStorage.getItem('role');
+  if(savedRole === 'admin') {
+    isAdmin = true;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    loadLibrary();
+  } else if(savedRole === 'user') {
+    isAdmin = false;
+    document.getElementById('loginScreen').style.display = 'none';
+    loadLibrary();
+  }
+
+  // --- CARICAMENTO LIBRERIE SEPARATE ---
+  function loadLibrary() {
+    if(isAdmin) {
+      // ADMIN: Carica SOLO la lista privata da localStorage
+      currentVideos = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
+      document.getElementById('listTitle').textContent = 'Libreria Privata (Admin)';
+    } else {
+      // UTENTE: Carica SOLO la lista pubblica da videos.json
+      fetch('videos.json')
+        .then(response => response.json())
+        .then(data => {
+          currentVideos = data;
+          document.getElementById('listTitle').textContent = 'Tutti i Video';
+          renderVideos(currentVideos);
+          startHeroSlider();
+        })
+        .catch(err => {
+          document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
+        });
+      return; // Esce perché il fetch è asincrono
+    }
+    
+    // Se siamo admin, rendiamo subito dopo il fetch sincrono
+    renderVideos(currentVideos);
+    startHeroSlider();
+  }
+
+  // --- FUNZIONI ADMIN (Solo per lista privata) ---
+  function addVideo() {
+    const title = document.getElementById('newTitle').value;
+    const link = document.getElementById('newLink').value;
+    const cat = document.getElementById('newCat').value;
+    const poster = document.getElementById('newPoster').value;
+    
+    if(!title || !link) return alert("Titolo e Link sono obbligatori!");
+    
+    const newVideo = { titolo: title, link, categoria: cat, copertina: poster };
+    
+    // Salva nella lista PRIVATA dell'admin
+    currentVideos.push(newVideo);
+    localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
+    
+    renderVideos(currentVideos);
+    
+    // Pulisci form
+    document.getElementById('newTitle').value = '';
+    document.getElementById('newLink').value = '';
+    document.getElementById('newPoster').value = '';
+  }
+
+  function deleteVideo(index) {
+    if(confirm("Eliminare questo video dalla libreria privata?")) {
+      currentVideos.splice(index, 1);
+      localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
+      renderVideos(currentVideos);
+    }
   }
 
   // --- SLIDER HERO ---
@@ -315,11 +388,11 @@
   }
 
   function startHeroSlider() {
-    if(allVideos.length > 0) {
-      updateHero(allVideos[0]);
+    if(currentVideos.length > 0) {
+      updateHero(currentVideos[0]);
       heroInterval = setInterval(() => {
-        currentHeroIndex = (currentHeroIndex + 1) % allVideos.length;
-        updateHero(allVideos[currentHeroIndex]);
+        currentHeroIndex = (currentHeroIndex + 1) % currentVideos.length;
+        updateHero(currentVideos[currentHeroIndex]);
       }, 6000);
     }
   }
@@ -336,7 +409,7 @@
       backBtn.classList.add('visible');
       clearInterval(heroInterval);
       
-      const filtered = allVideos.filter(v => v.titolo.toLowerCase().includes(query));
+      const filtered = currentVideos.filter(v => v.titolo.toLowerCase().includes(query));
       listTitle.textContent = `Risultati per "${query}" (${filtered.length})`;
       renderVideos(filtered);
     } else {
@@ -347,10 +420,10 @@
   function resetView() {
     document.getElementById('searchBar').value = '';
     document.getElementById('heroSection').style.display = 'flex';
-    document.getElementById('listTitle').textContent = 'Tutti i Video';
+    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata (Admin)' : 'Tutti i Video';
     document.getElementById('navBackBtn').classList.remove('visible');
     startHeroSlider();
-    renderVideos(allVideos);
+    renderVideos(currentVideos);
   }
 
   // --- RENDER GRIGLIA ---
@@ -359,18 +432,29 @@
     grid.innerHTML = '';
     
     if(list.length === 0) {
-      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato.</p>';
+      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato in questa libreria.</p>';
       return;
     }
 
-    list.forEach(video => {
+    list.forEach((video, index) => {
       const card = document.createElement('div');
       card.className = 'card';
-      card.onclick = () => openPlayer(video.link);
+      if(isAdmin) card.classList.add('admin-mode'); // Attiva modalità admin
+      
+      card.onclick = (e) => {
+        if(e.target.classList.contains('delete-overlay')) return;
+        openPlayer(video.link);
+      };
       
       const imgUrl = video.copertina || 'https://via.placeholder.com/300x450/222/ff6b1a?text=No+Image';
       
+      let deleteBtn = '';
+      if(isAdmin) {
+        deleteBtn = `<button class="delete-overlay" onclick="deleteVideo(${index})">✕</button>`;
+      }
+      
       card.innerHTML = `
+        ${deleteBtn}
         <div class="thumb">
           <img src="${imgUrl}" alt="${video.titolo}">
           <div class="play-icon">▶</div>
@@ -384,31 +468,22 @@
     });
   }
 
-  // --- FUNZIONE EMBED (QUELLA CHE MANCAVA!) ---
+  // --- PLAYER ---
   function getEmbedUrl(url) {
-    // YouTube standard
     let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
     if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
-    
-    // Vimeo
     let vm = url.match(/vimeo\.com\/(\d+)/);
     if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
-    
-    // Link diretti MP4/WebM
     if (url.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) return url;
-    
-    // Fallback: prova come iframe generico (per VixCloud, ecc.)
     return url;
   }
 
-  // --- PLAYER ---
   function openPlayer(link) {
     const modal = document.getElementById('playerModal');
     const container = document.getElementById('videoContainer');
     
     const embedUrl = getEmbedUrl(link);
     
-    // Se è un file video diretto usa <video>, altrimenti <iframe>
     if (link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) {
       container.innerHTML = `<video src="${embedUrl}" controls autoplay style="width:100%; aspect-ratio:16/9;"></video>`;
     } else {
@@ -420,10 +495,9 @@
 
   function closePlayer() {
     document.getElementById('playerModal').classList.remove('active');
-    document.getElementById('videoContainer').innerHTML = ''; // Ferma il video
+    document.getElementById('videoContainer').innerHTML = '';
   }
 
-  // Chiudi player con ESC
   document.addEventListener('keydown', function(event) {
     if (event.key === "Escape") closePlayer();
   });
