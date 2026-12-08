@@ -5,13 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StreamBoxIta</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<!-- HLS.js per supportare VixCloud/M3U8 -->
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
+  /* ... (Tutto il CSS precedente rimane identico, tranne questa modifica) ... */
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
   body { background: #0a0a0a; color: #fff; min-height: 100vh; overflow-x: hidden; }
-  
-  /* HEADER */
   header { position: fixed; top: 0; left: 0; right: 0; background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
   .header-left { display: flex; align-items: center; gap: 20px; }
   .back-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 20px; transition: 0.3s; backdrop-filter: blur(5px); }
@@ -22,8 +20,6 @@
   .search-container { position: relative; }
   .search-input { background: rgba(255,255,255,0.1); border: 1px solid #444; padding: 8px 15px; border-radius: 20px; color: white; width: 200px; outline: none; transition: 0.3s; backdrop-filter: blur(5px); }
   .search-input:focus { background: rgba(255,255,255,0.2); border-color: #ff6b1a; width: 250px; }
-
-  /* HERO */
   .hero { height: 80vh; position: relative; display: flex; align-items: center; padding: 0 60px; overflow: hidden; transition: opacity 0.5s ease-in-out; }
   .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; filter: brightness(0.4) blur(20px); transform: scale(1.1); z-index: 0; transition: background-image 1s ease-in-out; }
   .hero-content { position: relative; z-index: 2; max-width: 600px; }
@@ -32,8 +28,6 @@
   .hero p { font-size: 18px; color: #ddd; margin-bottom: 25px; line-height: 1.5; text-shadow: 1px 1px 5px rgba(0,0,0,0.8); }
   .btn-play { padding: 14px 35px; background: #ff6b1a; color: #fff; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; box-shadow: 0 4px 15px rgba(255,107,26,0.4); }
   .btn-play:hover { background: #ff8533; transform: scale(1.05); }
-
-  /* GRIGLIA */
   .section { padding: 40px 60px; }
   .section-title { font-size: 24px; margin-bottom: 25px; border-left: 4px solid #ff6b1a; padding-left: 15px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; }
@@ -47,51 +41,38 @@
   .info { padding: 15px; }
   .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { font-size: 11px; color: #888; margin-top: 5px; text-transform: uppercase; }
-  
-  /* TASTI ADMIN SU CARD */
   .admin-actions { position: absolute; top: 10px; right: 10px; display: none; gap: 5px; z-index: 20; }
   .card.admin-mode .admin-actions { display: flex; }
   .action-btn { width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; transition: 0.2s; }
   .btn-edit { background: #2196F3; }
   .btn-del { background: #f44336; }
   .action-btn:hover { transform: scale(1.1); }
-
-  /* PLAYER MODALE */
+  
+  /* PLAYER MODALE AGGIORNATO (Senza tasto Torna) */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 1000; align-items: center; justify-content: center; }
   .modal.active { display: flex; }
   .player-wrapper { width: 90%; max-width: 1100px; position: relative; }
   .video-frame { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 0 40px rgba(255,107,26,0.3); background: #000; aspect-ratio: 16/9; }
   iframe, video { width: 100%; height: 100%; border: none; display: block; }
-  .player-close-btn { position: absolute; top: -50px; right: 0; color: white; font-size: 16px; cursor: pointer; background: #333; padding: 8px 20px; border-radius: 20px; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+  .player-close-btn { position: absolute; top: -50px; right: 0; color: white; font-size: 16px; cursor: pointer; background: #333; padding: 8px 20px; border-radius: 20px; display: flex; align-items: center; gap: 8px; transition: 0.3s; z-index: 20; }
   .player-close-btn:hover { background: #ff6b1a; }
-  .player-back-btn { position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.8); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 8px; z-index: 10; transition: all 0.3s; backdrop-filter: blur(10px); }
-  .player-back-btn:hover { background: #ff6b1a; border-color: #ff6b1a; }
-
+  
   /* LOGIN & ADMIN PANEL */
   #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .login-box { text-align: center; max-width: 350px; padding: 20px; }
   .login-box input { padding: 12px; border-radius: 5px; border: 1px solid #444; background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%; font-size: 16px; text-align: center; }
   .login-box button { padding: 12px 30px; background: #ff6b1a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; }
-  
   #adminPanel { display: none; background: #1a1a1a; padding: 20px; margin: 80px 60px 20px; border-radius: 10px; border: 1px solid #ff6b1a; }
   #adminPanel h3 { color: #ff6b1a; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
   .admin-form { display: flex; gap: 10px; flex-wrap: wrap; }
   .admin-form input, .admin-form select { padding: 10px; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 5px; flex: 1; min-width: 150px; }
   .admin-form button { padding: 10px 20px; background: #ff6b1a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
   .cancel-edit { background: #666 !important; margin-left: 10px; display: none; }
-
-  @media (max-width: 768px) {
-    .hero { padding: 0 20px; height: 60vh; }
-    .hero h1 { font-size: 36px; }
-    .section { padding: 20px; }
-    .thumb { height: 250px; }
-    #adminPanel { margin: 80px 20px 20px; }
-  }
+  @media (max-width: 768px) { .hero { padding: 0 20px; height: 60vh; } .hero h1 { font-size: 36px; } .section { padding: 20px; } .thumb { height: 250px; } #adminPanel { margin: 80px 20px 20px; } }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-box">
     <h1 style="color:#ff6b1a; margin-bottom:20px;">StreamBox</h1>
@@ -111,29 +92,20 @@
   </div>
 </header>
 
-<!-- PANNELLO ADMIN CON MODIFICA -->
 <div id="adminPanel">
-  <h3>
-    <span id="panelTitle">🛠️ Aggiungi Video Privato</span>
-    <small style="font-size:12px; color:#888; font-weight:normal;">ID: <span id="editIdDisplay">Nuovo</span></small>
-  </h3>
+  <h3><span id="panelTitle">🛠️ Aggiungi Video Privato</span> <small style="font-size:12px; color:#888; font-weight:normal;">ID: <span id="editIdDisplay">Nuovo</span></small></h3>
   <div class="admin-form">
-    <input type="hidden" id="editIndex" value="-1"> <!-- Nasconde l'indice in modifica -->
+    <input type="hidden" id="editIndex" value="-1">
     <input type="text" id="newTitle" placeholder="Titolo">
     <input type="text" id="newLink" placeholder="Link Video (VixCloud, MP4, YouTube...)">
     <input type="text" id="newAudio" placeholder="Link Audio Separato (opzionale)">
-    <select id="newCat">
-      <option value="Film">Film</option>
-      <option value="Serie">Serie TV</option>
-      <option value="Documentario">Documentario</option>
-    </select>
+    <select id="newCat"><option value="Film">Film</option><option value="Serie">Serie TV</option><option value="Documentario">Documentario</option></select>
     <input type="text" id="newPoster" placeholder="URL Copertina (opzionale)">
     <button id="saveBtn" onclick="saveVideo()">➕ Aggiungi</button>
     <button id="cancelBtn" class="cancel-edit" onclick="cancelEdit()">Annulla</button>
   </div>
 </div>
 
-<!-- HERO -->
 <div class="hero" id="heroSection">
   <div class="hero-bg" id="heroBg"></div>
   <div class="hero-content">
@@ -146,17 +118,14 @@
 
 <div class="section" id="mainSection">
   <h2 class="section-title" id="listTitle">Tutti i Video</h2>
-  <div class="grid" id="videoGrid">
-    <div style="color:#666;">Caricamento in corso...</div>
-  </div>
+  <div class="grid" id="videoGrid"><div style="color:#666;">Caricamento in corso...</div></div>
 </div>
 
-<!-- PLAYER -->
 <div class="modal" id="playerModal">
   <div class="player-wrapper">
+    <!-- RIMOSSO IL TASTO TORNA ALLA LISTA -->
     <div class="player-close-btn" onclick="closePlayer()">✕ Chiudi</div>
     <div class="video-frame" id="videoContainer"></div>
-    <button class="player-back-btn" onclick="closePlayer()">⬅ Torna alla lista</button>
   </div>
 </div>
 
@@ -166,15 +135,17 @@
   let heroInterval;
   let isAdmin = false;
 
-  // HASH SICURI
+  // ⚠️ CONFIGURAZIONE SEGRETA ADMIN ⚠️
+  // Cambia questo nome con quello del file JSON che hai creato su GitHub
+  const SECRET_ADMIN_JSON = "streambox-secure-admin-v1.json"; 
+
   const HASH_ADMIN = "baab21c44235662f696517463f98ed23adda514481acb9b32324bbddd649f262";
   const HASH_USER  = "0884781d5df94048bb4ea4359a0e0c1dc94de1c8d6982cf2c3253e9cbdb2a7f7";
 
   async function sha256(message) {
     const msgBuffer = new TextEncoder().encode(message);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
   async function checkPass() {
@@ -196,23 +167,31 @@
   if(savedRole === 'admin') { isAdmin = true; document.getElementById('loginScreen').style.display = 'none'; document.getElementById('adminPanel').style.display = 'block'; loadLibrary(); }
   else if(savedRole === 'user') { isAdmin = false; document.getElementById('loginScreen').style.display = 'none'; loadLibrary(); }
 
-  // --- CARICAMENTO ---
+  // --- CARICAMENTO INTELLIGENTE ---
   async function loadLibrary() {
     if (isAdmin) {
-      let privateList = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
-      if (privateList.length === 0) {
-        try {
-          const res = await fetch('videos.json');
-          const pub = await res.json();
-          privateList = pub;
-          localStorage.setItem('adminPrivateList', JSON.stringify(privateList));
-        } catch(e) { console.error("Errore auto-copy:", e); }
+      // ADMIN: Prova a leggere il file SEGRETO
+      try {
+        const res = await fetch(SECRET_ADMIN_JSON);
+        if(res.ok) {
+          currentVideos = await res.json();
+          // Salva in locale per velocità future
+          localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
+        } else {
+          // Se il file segreto non esiste, usa il backup locale
+          currentVideos = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
+        }
+      } catch(e) {
+        console.error("Errore lettura JSON segreto:", e);
+        currentVideos = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
       }
-      currentVideos = privateList;
+      
       document.getElementById('listTitle').textContent = 'Libreria Privata (Admin)';
       renderVideos(currentVideos);
       startHeroSlider();
+      
     } else {
+      // UTENTE: Legge solo videos.json pubblico
       fetch('videos.json')
         .then(r => r.json())
         .then(data => {
@@ -225,7 +204,7 @@
     }
   }
 
-  // --- FUNZIONI ADMIN (AGGIUNGI / MODIFICA / ELIMINA) ---
+  // --- FUNZIONI ADMIN ---
   function saveVideo() {
     const idx = parseInt(document.getElementById('editIndex').value);
     const t = document.getElementById('newTitle').value;
@@ -239,16 +218,20 @@
     const videoObj = { titolo: t, link: l, audio: a || null, categoria: c, copertina: p };
 
     if (idx > -1) {
-      // MODIFICA ESISTENTE
       currentVideos[idx] = videoObj;
-      alert("Video aggiornato con successo!");
+      alert("Video aggiornato!");
     } else {
-      // NUOVO VIDEO
       currentVideos.push(videoObj);
     }
     
+    // SALVA SIA IN LOCALE CHE NEL FILE SEGRETO (se possibile)
     localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
-    cancelEdit(); // Resetta form
+    
+    // Nota: Non possiamo scrivere direttamente su GitHub da JS client-side.
+    // Dovrai aggiornare manualmente il file streambox-secure-admin-v1.json su GitHub 
+    // oppure accettare che le modifiche restino salvate nel browser dell'admin.
+    
+    cancelEdit();
     renderVideos(currentVideos);
   }
 
@@ -261,13 +244,10 @@
     document.getElementById('newCat').value = v.categoria;
     document.getElementById('newPoster').value = v.copertina || '';
     
-    // Cambia UI in modalità modifica
     document.getElementById('panelTitle').textContent = '✏️ Modifica Video';
     document.getElementById('editIdDisplay').textContent = index + 1;
     document.getElementById('saveBtn').textContent = '💾 Salva Modifiche';
     document.getElementById('cancelBtn').style.display = 'inline-block';
-    
-    // Scrolla al pannello
     document.getElementById('adminPanel').scrollIntoView({behavior: 'smooth'});
   }
 
@@ -281,10 +261,9 @@
   }
 
   function deleteVideo(index) {
-    if(confirm("Sei sicuro di voler eliminare questo video?")) {
+    if(confirm("Eliminare questo video?")) {
       currentVideos.splice(index, 1);
       localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
-      // Se stavo modificando proprio questo, resetta form
       if(parseInt(document.getElementById('editIndex').value) === index) cancelEdit();
       renderVideos(currentVideos);
     }
@@ -349,30 +328,18 @@
       const card = document.createElement('div');
       card.className = 'card';
       if(isAdmin) card.classList.add('admin-mode');
-      
-      // Click sulla card apre player (se non clicco sui bottoni admin)
-      card.onclick = (e) => { 
-        if(!e.target.closest('.admin-actions')) openPlayer(v.link, v.audio); 
-      };
-      
+      card.onclick = (e) => { if(!e.target.closest('.admin-actions')) openPlayer(v.link, v.audio); };
       const img = v.copertina || 'https://via.placeholder.com/300x450/222/ff6b1a?text=No+Image';
-      
-      // Bottoni Admin (Modifica/Elimina)
       let actions = '';
       if(isAdmin) {
-        actions = `
-          <div class="admin-actions">
-            <button class="action-btn btn-edit" onclick="event.stopPropagation(); editVideo(${i})" title="Modifica">✎</button>
-            <button class="action-btn btn-del" onclick="event.stopPropagation(); deleteVideo(${i})" title="Elimina">✕</button>
-          </div>`;
+        actions = `<div class="admin-actions"><button class="action-btn btn-edit" onclick="event.stopPropagation(); editVideo(${i})" title="Modifica">✎</button><button class="action-btn btn-del" onclick="event.stopPropagation(); deleteVideo(${i})" title="Elimina">✕</button></div>`;
       }
-      
       card.innerHTML = `${actions}<div class="thumb"><img src="${img}"><div class="play-icon">▶</div></div><div class="info"><div class="title">${v.titolo}</div><div class="cat">${v.categoria}</div></div>`;
       grid.appendChild(card);
     });
   }
 
-  // --- PLAYER UNIVERSALE (HLS + AUDIO SEP + NORMAL) ---
+  // --- PLAYER UNIVERSALE ---
   function getEmbedUrl(url) {
     let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
     if(yt) return `https://www.youtube.com/embed/${yt[1]}`;
@@ -386,52 +353,28 @@
     const container = document.getElementById('videoContainer');
     container.innerHTML = ''; 
 
-    // CASO A: VixCloud / M3U8 (usa HLS.js)
+    // CASO A: VixCloud / M3U8
     if (link.includes('.m3u8') || link.includes('vixcloud.cc') || link.includes('playlist')) {
       const video = document.createElement('video');
-      video.controls = true;
-      video.style.width = '100%';
-      video.style.height = '100%';
-      video.style.background = '#000';
+      video.controls = true; video.style.width = '100%'; video.style.height = '100%'; video.style.background = '#000';
       container.appendChild(video);
-
       if (Hls.isSupported()) {
-        const hls = new Hls();
-        hls.loadSource(link);
-        hls.attachMedia(video);
+        const hls = new Hls(); hls.loadSource(link); hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(e=>{}));
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = link;
-        video.addEventListener('loadedmetadata', () => video.play());
+        video.src = link; video.addEventListener('loadedmetadata', () => video.play());
       }
     } 
     // CASO B: Audio Separato
     else if (audioLink) {
-       container.innerHTML = `
-        <div style="position:relative; width:100%; height:100%; background:#000;">
-          <video id="mVid" src="${link}" muted playsinline style="width:100%; height:100%; object-fit:contain;"></video>
-          <audio id="mAud" src="${audioLink}" preload="auto"></audio>
-          <div style="position:absolute; bottom:20px; left:20px; z-index:10;">
-             <button onclick="document.getElementById('mVid').play(); document.getElementById('mAud').play();" 
-                     style="background:#ff6b1a; border:none; color:white; padding:10px 20px; border-radius:5px; cursor:pointer;">
-               ▶ AVVIA DOPPIO
-             </button>
-          </div>
-        </div>`;
-      setTimeout(() => {
-         const v = document.getElementById('mVid');
-         const a = document.getElementById('mAud');
-         v.play().then(() => a.play()).catch(e=>{});
-      }, 500);
+       container.innerHTML = `<div style="position:relative; width:100%; height:100%; background:#000;"><video id="mVid" src="${link}" muted playsinline style="width:100%; height:100%; object-fit:contain;"></video><audio id="mAud" src="${audioLink}" preload="auto"></audio><div style="position:absolute; bottom:20px; left:20px; z-index:10;"><button onclick="document.getElementById('mVid').play(); document.getElementById('mAud').play();" style="background:#ff6b1a; border:none; color:white; padding:10px 20px; border-radius:5px; cursor:pointer;">▶ AVVIA DOPPIO</button></div></div>`;
+      setTimeout(() => { const v=document.getElementById('mVid'); const a=document.getElementById('mAud'); v.play().then(()=>a.play()).catch(e=>{}); }, 500);
     } 
-    // CASO C: Standard (MP4 / YouTube / Iframe)
+    // CASO C: Standard
     else {
       const embed = getEmbedUrl(link);
-      if(link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) {
-         container.innerHTML = `<video src="${embed}" controls autoplay style="width:100%; height:100%;"></video>`;
-      } else {
-         container.innerHTML = `<iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media" style="width:100%; height:100%; border:none;"></iframe>`;
-      }
+      if(link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) container.innerHTML = `<video src="${embed}" controls autoplay style="width:100%; height:100%;"></video>`;
+      else container.innerHTML = `<iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media" style="width:100%; height:100%; border:none;"></iframe>`;
     }
     modal.classList.add('active');
   }
