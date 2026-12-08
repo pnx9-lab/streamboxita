@@ -3,24 +3,28 @@
     "titolo": "c'è ancora domani",
     "link": "https://vixcloud.cc/playlist/191251?type=video&rendition=720p&token=pUkSaqecL0PXw9Hioro3SQ&expires=1801865125&edge=sc-u17-01&scz=1&cf=1",
     "categoria": "Film",
-    "copertina": "https://www.impawards.com/intl/italy/2023/posters/ce_ancora_domani.jpg"
+    "copertina": "https://www.impawards.com/intl/italy/2023/posters/ce_ancora_domani.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/fNXUCk54vGcoKr34olN14ohUSFY.jpg"
   },
   {
     "titolo": "Mia",
     "link": "https://vixcloud.cc/playlist/787230?type=video&rendition=720p&token=EkQLfNxnDZBad24SvD8wTA&expires=1801864999&edge=sc-u20-01&scz=1&cf=1",
     "categoria": "Film",
-    "copertina": "https://a.ltrbxd.com/resized/film-poster/9/6/5/5/9/3/965593-mia-2023-0-230-0-345-crop.jpg"
+    "copertina": "https://a.ltrbxd.com/resized/film-poster/9/6/5/5/9/3/965593-mia-2023-0-230-0-345-crop.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/A0o5gGHzumZMmDLQFCPNCV5uXqw.jpg"
   },
    {
     "titolo": "io sono babbo natale",
     "link": "https://vixcloud.cc/playlist/76940?type=video&rendition=720p&token=qT0wkqI4J9mZaJJnI-TOXA&expires=1801855041&edge=sc-u9-01&scz=1&cf=1",
     "categoria": "Film",
-    "copertina": "https://www.luckyred.it/wp-content/uploads/2021/10/iosonobabbonatale_manifestoweb.jpg"
+    "copertina": "https://www.luckyred.it/wp-content/uploads/2021/10/iosonobabbonatale_manifestoweb.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/uPspRqWtWhLFGkrW1Lkv3XFXxSG.jpg"
   },
   {
     "titolo": "Iqbal",
     "link": "https://vimeo.com/621566776?fl=pl&fe=cm",
     "categoria": "Film",
-    "copertina": "https://m.media-amazon.com/images/M/MV5BZjE5YmYxYzItYWIxMy00MDJmLTk1NjItOTY0ODRlZTUyNDNiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg"
+    "copertina": "https://m.media-amazon.com/images/M/MV5BZjE5YmYxYzItYWIxMy00MDJmLTk1NjItOTY0ODRlZTUyNDNiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/nfmqhIjL0wGDh9NTE1QxdWRoLWn.jpg"
   } 
 ]
