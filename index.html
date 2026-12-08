@@ -188,7 +188,7 @@
 </head>
 <body>
 
-<!-- SCHERMATA LOGIN (SENZA SCRITTE EXTRA) -->
+<!-- SCHERMATA LOGIN -->
 <div id="loginScreen">
   <div class="login-box">
     <h1 style="color:#ff6b1a; margin-bottom:20px;">StreamBox</h1>
@@ -259,14 +259,27 @@
   let heroInterval;
   let isAdmin = false;
 
-  // --- GESTIONE PASSWORD ---
-  function checkPass() {
+  // --- HASH DI SICUREZZA VERIFICATI ---
+  const HASH_ADMIN = "baab21c44235662f696517463f98ed23adda514481acb9b32324bbddd649f262";
+  const HASH_USER  = "0884781d5df94048bb4ea4359a0e0c1dc94de1c8d6982cf2c3253e9cbdb2a7f7";
+
+  // Funzione per generare hash SHA-256
+  async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // --- GESTIONE PASSWORD SICURA ---
+  async function checkPass() {
     const pass = document.getElementById('passInput').value;
+    const hashedPass = await sha256(pass);
     
-    if(pass === "tech2009@") {
+    if(hashedPass === HASH_ADMIN) {
       isAdmin = true;
       enterSite();
-    } else if(pass === "iosonoladmin") {
+    } else if(hashedPass === HASH_USER) {
       isAdmin = false;
       enterSite();
     } else {
