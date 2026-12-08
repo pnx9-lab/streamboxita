@@ -6,189 +6,66 @@
 <title>StreamBoxIta</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
+  /* ... (Tutto il CSS precedente rimane identico) ... */
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-  
   body { background: #0a0a0a; color: #fff; min-height: 100vh; overflow-x: hidden; }
-  
-  /* HEADER */
-  header {
-    position: fixed; top: 0; left: 0; right: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
-    padding: 20px 40px; display: flex; justify-content: space-between; align-items: center;
-    z-index: 100; transition: background 0.3s;
-  }
-  
+  header { position: fixed; top: 0; left: 0; right: 0; background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
   .header-left { display: flex; align-items: center; gap: 20px; }
-  
-  .back-btn {
-    background: rgba(255,255,255,0.1); border: none; color: white;
-    width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
-    display: none; align-items: center; justify-content: center; font-size: 20px;
-    transition: 0.3s; backdrop-filter: blur(5px);
-  }
+  .back-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 20px; transition: 0.3s; backdrop-filter: blur(5px); }
   .back-btn:hover { background: #ff6b1a; transform: scale(1.1); }
   .back-btn.visible { display: flex; }
-
   .logo { font-size: 28px; font-weight: bold; color: #ff6b1a; letter-spacing: -1px; cursor: pointer; }
   .logo span { color: #fff; }
-  
   .search-container { position: relative; }
-  .search-input {
-    background: rgba(255,255,255,0.1); border: 1px solid #444;
-    padding: 8px 15px; border-radius: 20px; color: white; width: 200px;
-    outline: none; transition: 0.3s; backdrop-filter: blur(5px);
-  }
+  .search-input { background: rgba(255,255,255,0.1); border: 1px solid #444; padding: 8px 15px; border-radius: 20px; color: white; width: 200px; outline: none; transition: 0.3s; backdrop-filter: blur(5px); }
   .search-input:focus { background: rgba(255,255,255,0.2); border-color: #ff6b1a; width: 250px; }
-
-  /* HERO SECTION */
-  .hero {
-    height: 80vh; position: relative;
-    display: flex; align-items: center; padding: 0 60px;
-    overflow: hidden; transition: opacity 0.5s ease-in-out;
-  }
-  
-  .hero-bg {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background-size: cover; background-position: center;
-    filter: brightness(0.4) blur(20px); transform: scale(1.1);
-    z-index: 0; transition: background-image 1s ease-in-out;
-  }
-  
+  .hero { height: 80vh; position: relative; display: flex; align-items: center; padding: 0 60px; overflow: hidden; transition: opacity 0.5s ease-in-out; }
+  .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; filter: brightness(0.4) blur(20px); transform: scale(1.1); z-index: 0; transition: background-image 1s ease-in-out; }
   .hero-content { position: relative; z-index: 2; max-width: 600px; }
-  .hero-tag { 
-    display: inline-block; background: #ff6b1a; color: #fff; 
-    padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 15px; 
-  }
+  .hero-tag { display: inline-block; background: #ff6b1a; color: #fff; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 15px; }
   .hero h1 { font-size: 60px; margin-bottom: 15px; line-height: 1.1; text-shadow: 2px 2px 10px rgba(0,0,0,0.8); }
   .hero p { font-size: 18px; color: #ddd; margin-bottom: 25px; line-height: 1.5; text-shadow: 1px 1px 5px rgba(0,0,0,0.8); }
-  
-  .btn-play {
-    padding: 14px 35px; background: #ff6b1a; color: #fff; border: none;
-    border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 10px; transition: 0.3s;
-    box-shadow: 0 4px 15px rgba(255,107,26,0.4);
-  }
+  .btn-play { padding: 14px 35px; background: #ff6b1a; color: #fff; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; box-shadow: 0 4px 15px rgba(255,107,26,0.4); }
   .btn-play:hover { background: #ff8533; transform: scale(1.05); }
-
-  /* GRIGLIA VIDEO */
   .section { padding: 40px 60px; }
   .section-title { font-size: 24px; margin-bottom: 25px; border-left: 4px solid #ff6b1a; padding-left: 15px; }
-  
-  .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 25px;
-  }
-
-  .card {
-    background: #151515; border-radius: 8px; overflow: hidden;
-    cursor: pointer; transition: transform 0.3s, border-color 0.3s;
-    border: 1px solid transparent; position: relative;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; }
+  .card { background: #151515; border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.3s, border-color 0.3s; border: 1px solid transparent; position: relative; }
   .card:hover { transform: translateY(-5px); border-color: #ff6b1a; z-index: 10; }
-  
   .thumb { height: 300px; background: #222; position: relative; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
   .card:hover .thumb img { transform: scale(1.1); }
-
-  .play-icon {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    opacity: 0; transition: 0.3s;
-    background: rgba(255,107,26,0.9); width: 50px; height: 50px;
-    border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    color: white; font-size: 20px;
-  }
+  .play-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0; transition: 0.3s; background: rgba(255,107,26,0.9); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
   .card:hover .play-icon { opacity: 1; }
-
   .info { padding: 15px; }
   .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { font-size: 11px; color: #888; margin-top: 5px; text-transform: uppercase; }
-
-  /* TASTO ELIMINA (SOLO ADMIN) */
-  .delete-overlay {
-    position: absolute; top: 10px; right: 10px;
-    background: red; color: white; width: 30px; height: 30px;
-    border-radius: 50%; display: none; align-items: center; justify-content: center;
-    font-weight: bold; cursor: pointer; z-index: 20; border: none;
-  }
+  .delete-overlay { position: absolute; top: 10px; right: 10px; background: red; color: white; width: 30px; height: 30px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; z-index: 20; border: none; }
   .card.admin-mode .delete-overlay { display: flex; }
   .delete-overlay:hover { transform: scale(1.1); background: #ff0000; }
-
-  /* MODAL PLAYER */
-  .modal {
-    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.98); z-index: 1000; align-items: center; justify-content: center;
-  }
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 1000; align-items: center; justify-content: center; }
   .modal.active { display: flex; }
-  
   .player-wrapper { width: 90%; max-width: 1100px; position: relative; }
-  .video-frame {
-    position: relative; border-radius: 12px; overflow: hidden;
-    box-shadow: 0 0 40px rgba(255,107,26,0.3); background: #000;
-  }
+  .video-frame { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 0 40px rgba(255,107,26,0.3); background: #000; }
   iframe, video { width: 100%; aspect-ratio: 16/9; border: none; display: block; }
-
-  .player-back-btn {
-    position: absolute; bottom: 60px; left: 20px;
-    background: rgba(0,0,0,0.8); color: white; border: 1px solid rgba(255,255,255,0.3);
-    padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 14px;
-    font-weight: bold; display: flex; align-items: center; gap: 8px; z-index: 10;
-    transition: all 0.3s; backdrop-filter: blur(10px);
-  }
+  .player-back-btn { position: absolute; bottom: 60px; left: 20px; background: rgba(0,0,0,0.8); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 30px; cursor: pointer; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 8px; z-index: 10; transition: all 0.3s; backdrop-filter: blur(10px); }
   .player-back-btn:hover { background: #ff6b1a; border-color: #ff6b1a; }
-
-  .player-close-btn {
-    position: absolute; top: -50px; right: 0; color: white; font-size: 16px;
-    cursor: pointer; background: #333; padding: 8px 20px; border-radius: 20px;
-    display: flex; align-items: center; gap: 8px; transition: 0.3s;
-  }
+  .player-close-btn { position: absolute; top: -50px; right: 0; color: white; font-size: 16px; cursor: pointer; background: #333; padding: 8px 20px; border-radius: 20px; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
   .player-close-btn:hover { background: #ff6b1a; }
-
-  /* SCHERMATA LOGIN PULITA */
-  #loginScreen {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: #000; z-index: 9999; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-  }
+  #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .login-box { text-align: center; max-width: 350px; padding: 20px; }
-  .login-box input {
-    padding: 12px; border-radius: 5px; border: 1px solid #444;
-    background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%;
-    font-size: 16px; text-align: center;
-  }
-  .login-box button {
-    padding: 12px 30px; background: #ff6b1a; color: white; border: none;
-    border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%;
-  }
-
-  /* PANNELLO ADMIN */
-  #adminPanel {
-    display: none; background: #1a1a1a; padding: 20px; margin: 80px 60px 20px;
-    border-radius: 10px; border: 1px solid #ff6b1a;
-  }
+  .login-box input { padding: 12px; border-radius: 5px; border: 1px solid #444; background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%; font-size: 16px; text-align: center; }
+  .login-box button { padding: 12px 30px; background: #ff6b1a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; }
+  #adminPanel { display: none; background: #1a1a1a; padding: 20px; margin: 80px 60px 20px; border-radius: 10px; border: 1px solid #ff6b1a; }
   #adminPanel h3 { color: #ff6b1a; margin-bottom: 15px; }
   .admin-form { display: flex; gap: 10px; flex-wrap: wrap; }
-  .admin-form input, .admin-form select {
-    padding: 10px; background: #2a2a2a; border: 1px solid #444;
-    color: white; border-radius: 5px; flex: 1; min-width: 150px;
-  }
-  .admin-form button {
-    padding: 10px 20px; background: #ff6b1a; color: white; border: none;
-    border-radius: 5px; cursor: pointer; font-weight: bold;
-  }
-
-  @media (max-width: 768px) {
-    .hero { padding: 0 20px; height: 60vh; }
-    .hero h1 { font-size: 36px; }
-    .section { padding: 20px; }
-    .thumb { height: 250px; }
-    .player-back-btn { bottom: 50px; left: 10px; padding: 8px 15px; font-size: 12px; }
-    #adminPanel { margin: 80px 20px 20px; }
-  }
+  .admin-form input, .admin-form select { padding: 10px; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 5px; flex: 1; min-width: 150px; }
+  .admin-form button { padding: 10px 20px; background: #ff6b1a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+  @media (max-width: 768px) { .hero { padding: 0 20px; height: 60vh; } .hero h1 { font-size: 36px; } .section { padding: 20px; } .thumb { height: 250px; } .player-back-btn { bottom: 50px; left: 10px; padding: 8px 15px; font-size: 12px; } #adminPanel { margin: 80px 20px 20px; } }
 </style>
 </head>
 <body>
 
-<!-- SCHERMATA LOGIN -->
 <div id="loginScreen">
   <div class="login-box">
     <h1 style="color:#ff6b1a; margin-bottom:20px;">StreamBox</h1>
@@ -208,12 +85,12 @@
   </div>
 </header>
 
-<!-- PANNELLO ADMIN -->
 <div id="adminPanel">
   <h3>🛠️ Aggiungi Video Privato</h3>
   <div class="admin-form">
     <input type="text" id="newTitle" placeholder="Titolo">
     <input type="text" id="newLink" placeholder="Link Video">
+    <input type="text" id="newAudio" placeholder="Link Audio Separato (opzionale)">
     <select id="newCat">
       <option value="Film">Film</option>
       <option value="Serie">Serie TV</option>
@@ -224,7 +101,6 @@
   </div>
 </div>
 
-<!-- HERO DINAMICO -->
 <div class="hero" id="heroSection">
   <div class="hero-bg" id="heroBg"></div>
   <div class="hero-content">
@@ -242,7 +118,6 @@
   </div>
 </div>
 
-<!-- PLAYER MODALE -->
 <div class="modal" id="playerModal">
   <div class="player-wrapper">
     <div class="player-close-btn" onclick="closePlayer()">✕ Chiudi</div>
@@ -259,11 +134,9 @@
   let heroInterval;
   let isAdmin = false;
 
-  // --- HASH DI SICUREZZA VERIFICATI ---
   const HASH_ADMIN = "baab21c44235662f696517463f98ed23adda514481acb9b32324bbddd649f262";
   const HASH_USER  = "0884781d5df94048bb4ea4359a0e0c1dc94de1c8d6982cf2c3253e9cbdb2a7f7";
 
-  // Funzione per generare hash SHA-256
   async function sha256(message) {
     const msgBuffer = new TextEncoder().encode(message);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -271,120 +144,88 @@
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  // --- GESTIONE PASSWORD SICURA ---
   async function checkPass() {
     const pass = document.getElementById('passInput').value;
     const hashedPass = await sha256(pass);
-    
-    if(hashedPass === HASH_ADMIN) {
-      isAdmin = true;
-      enterSite();
-    } else if(hashedPass === HASH_USER) {
-      isAdmin = false;
-      enterSite();
-    } else {
-      document.getElementById('errorMsg').style.display = 'block';
-    }
+    if(hashedPass === HASH_ADMIN) { isAdmin = true; enterSite(); }
+    else if(hashedPass === HASH_USER) { isAdmin = false; enterSite(); }
+    else { document.getElementById('errorMsg').style.display = 'block'; }
   }
 
   function enterSite() {
     document.getElementById('loginScreen').style.display = 'none';
     sessionStorage.setItem('role', isAdmin ? 'admin' : 'user');
-    
-    if(isAdmin) {
-      document.getElementById('adminPanel').style.display = 'block';
-    }
-    
+    if(isAdmin) document.getElementById('adminPanel').style.display = 'block';
     loadLibrary();
   }
 
-  // Controlla sessione esistente
   const savedRole = sessionStorage.getItem('role');
-  if(savedRole === 'admin') {
-    isAdmin = true;
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('adminPanel').style.display = 'block';
-    loadLibrary();
-  } else if(savedRole === 'user') {
-    isAdmin = false;
-    document.getElementById('loginScreen').style.display = 'none';
-    loadLibrary();
-  }
+  if(savedRole === 'admin') { isAdmin = true; document.getElementById('loginScreen').style.display = 'none'; document.getElementById('adminPanel').style.display = 'block'; loadLibrary(); }
+  else if(savedRole === 'user') { isAdmin = false; document.getElementById('loginScreen').style.display = 'none'; loadLibrary(); }
 
-  // --- CARICAMENTO LIBRERIE SEPARATE ---
-  function loadLibrary() {
-    if(isAdmin) {
-      currentVideos = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
-      document.getElementById('listTitle').textContent = 'Libreria Privata';
+  // --- CARICAMENTO INTELLIGENTE ---
+  async function loadLibrary() {
+    if (isAdmin) {
+      let privateList = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
+      // Auto-copia solo se la lista privata è vuota
+      if (privateList.length === 0) {
+        try {
+          const res = await fetch('videos.json');
+          const pub = await res.json();
+          privateList = pub;
+          localStorage.setItem('adminPrivateList', JSON.stringify(privateList));
+        } catch(e) { console.error("Errore auto-copy:", e); }
+      }
+      currentVideos = privateList;
+      document.getElementById('listTitle').textContent = 'Libreria Privata (Admin)';
+      renderVideos(currentVideos);
+      startHeroSlider();
     } else {
       fetch('videos.json')
-        .then(response => response.json())
+        .then(r => r.json())
         .then(data => {
           currentVideos = data;
           document.getElementById('listTitle').textContent = 'Tutti i Video';
           renderVideos(currentVideos);
           startHeroSlider();
         })
-        .catch(err => {
-          document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
-        });
-      return;
+        .catch(err => { document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore videos.json</p>'; });
     }
-    
-    renderVideos(currentVideos);
-    startHeroSlider();
   }
 
-  // --- FUNZIONI ADMIN ---
   function addVideo() {
-    const title = document.getElementById('newTitle').value;
-    const link = document.getElementById('newLink').value;
-    const cat = document.getElementById('newCat').value;
-    const poster = document.getElementById('newPoster').value;
+    const t = document.getElementById('newTitle').value;
+    const l = document.getElementById('newLink').value;
+    const a = document.getElementById('newAudio').value;
+    const c = document.getElementById('newCat').value;
+    const p = document.getElementById('newPoster').value;
+    if(!t || !l) return alert("Titolo e Link obbligatori!");
     
-    if(!title || !link) return alert("Titolo e Link sono obbligatori!");
-    
-    const newVideo = { titolo: title, link, categoria: cat, copertina: poster };
-    
-    currentVideos.push(newVideo);
+    currentVideos.push({ titolo: t, link: l, audio: a || null, categoria: c, copertina: p });
     localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
-    
     renderVideos(currentVideos);
-    
-    document.getElementById('newTitle').value = '';
-    document.getElementById('newLink').value = '';
-    document.getElementById('newPoster').value = '';
+    ['newTitle','newLink','newAudio','newPoster'].forEach(id => document.getElementById(id).value = '');
   }
 
   function deleteVideo(index) {
-    if(confirm("Eliminare questo video?")) {
+    if(confirm("Eliminare?")) {
       currentVideos.splice(index, 1);
       localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
       renderVideos(currentVideos);
     }
   }
 
-  // --- SLIDER HERO ---
   function updateHero(video) {
     const hero = document.getElementById('heroSection');
     const bg = document.getElementById('heroBg');
-    
     hero.style.opacity = 0;
-    
     setTimeout(() => {
-      if(video.copertina) {
-        bg.style.backgroundImage = `url('${video.copertina}')`;
-      } else {
-        bg.style.backgroundImage = 'linear-gradient(to bottom, #1a1a1a, #0a0a0a)';
-      }
-      
+      bg.style.backgroundImage = video.copertina ? `url('${video.copertina}')` : 'linear-gradient(to bottom, #1a1a1a, #0a0a0a)';
       document.getElementById('heroTitle').textContent = video.titolo;
       document.getElementById('heroDesc').textContent = `Categoria: ${video.categoria}`;
-      
       const btn = document.getElementById('heroBtn');
       btn.style.display = 'inline-flex';
-      btn.onclick = () => openPlayer(video.link);
-      
+      btn.onclick = () => openPlayer(video.link, video.audio);
       hero.style.opacity = 1;
     }, 500);
   }
@@ -399,99 +240,96 @@
     }
   }
 
-  // --- RICERCA ---
   function cercaVideo() {
-    const query = document.getElementById('searchBar').value.toLowerCase().trim();
+    const q = document.getElementById('searchBar').value.toLowerCase().trim();
     const hero = document.getElementById('heroSection');
     const listTitle = document.getElementById('listTitle');
     const backBtn = document.getElementById('navBackBtn');
-    
-    if(query.length > 0) {
-      hero.style.display = 'none';
-      backBtn.classList.add('visible');
-      clearInterval(heroInterval);
-      
-      const filtered = currentVideos.filter(v => v.titolo.toLowerCase().includes(query));
-      listTitle.textContent = `Risultati per "${query}" (${filtered.length})`;
-      renderVideos(filtered);
-    } else {
-      resetView();
-    }
+    if(q.length > 0) {
+      hero.style.display = 'none'; backBtn.classList.add('visible'); clearInterval(heroInterval);
+      const f = currentVideos.filter(v => v.titolo.toLowerCase().includes(q));
+      listTitle.textContent = `Risultati per "${q}" (${f.length})`;
+      renderVideos(f);
+    } else resetView();
   }
 
   function resetView() {
     document.getElementById('searchBar').value = '';
     document.getElementById('heroSection').style.display = 'flex';
-    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata' : 'Tutti i Video';
+    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata (Admin)' : 'Tutti i Video';
     document.getElementById('navBackBtn').classList.remove('visible');
     startHeroSlider();
     renderVideos(currentVideos);
   }
 
-  // --- RENDER GRIGLIA ---
   function renderVideos(list) {
     const grid = document.getElementById('videoGrid');
     grid.innerHTML = '';
-    
-    if(list.length === 0) {
-      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato.</p>';
-      return;
-    }
-
-    list.forEach((video, index) => {
+    if(list.length === 0) { grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato.</p>'; return; }
+    list.forEach((v, i) => {
       const card = document.createElement('div');
       card.className = 'card';
       if(isAdmin) card.classList.add('admin-mode');
-      
-      card.onclick = (e) => {
-        if(e.target.classList.contains('delete-overlay')) return;
-        openPlayer(video.link);
-      };
-      
-      const imgUrl = video.copertina || 'https://via.placeholder.com/300x450/222/ff6b1a?text=No+Image';
-      
-      let deleteBtn = '';
-      if(isAdmin) {
-        deleteBtn = `<button class="delete-overlay" onclick="deleteVideo(${index})">✕</button>`;
-      }
-      
-      card.innerHTML = `
-        ${deleteBtn}
-        <div class="thumb">
-          <img src="${imgUrl}" alt="${video.titolo}">
-          <div class="play-icon">▶</div>
-        </div>
-        <div class="info">
-          <div class="title">${video.titolo}</div>
-          <div class="cat">${video.categoria}</div>
-        </div>
-      `;
+      card.onclick = (e) => { if(!e.target.classList.contains('delete-overlay')) openPlayer(v.link, v.audio); };
+      const img = v.copertina || 'https://via.placeholder.com/300x450/222/ff6b1a?text=No+Image';
+      const del = isAdmin ? `<button class="delete-overlay" onclick="deleteVideo(${i})">✕</button>` : '';
+      card.innerHTML = `${del}<div class="thumb"><img src="${img}"><div class="play-icon">▶</div></div><div class="info"><div class="title">${v.titolo}</div><div class="cat">${v.categoria}</div></div>`;
       grid.appendChild(card);
     });
   }
 
-  // --- PLAYER ---
   function getEmbedUrl(url) {
     let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
-    if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+    if(yt) return `https://www.youtube.com/embed/${yt[1]}`;
     let vm = url.match(/vimeo\.com\/(\d+)/);
-    if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
-    if (url.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) return url;
+    if(vm) return `https://player.vimeo.com/video/${vm[1]}`;
     return url;
   }
 
-  function openPlayer(link) {
+  // --- PLAYER UNIVERSALE (Gestisce Audio Separato) ---
+  function openPlayer(link, audioLink = null) {
     const modal = document.getElementById('playerModal');
     const container = document.getElementById('videoContainer');
     
-    const embedUrl = getEmbedUrl(link);
-    
-    if (link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) {
-      container.innerHTML = `<video src="${embedUrl}" controls autoplay style="width:100%; aspect-ratio:16/9;"></video>`;
+    if (audioLink) {
+      // PLAYER DOPPIO TRACCIA
+      container.innerHTML = `
+        <div style="position:relative; width:100%; aspect-ratio:16/9; background:#000;">
+          <video id="mVid" src="${getEmbedUrl(link)}" muted playsinline style="width:100%; height:100%; object-fit:contain;"></video>
+          <audio id="mAud" src="${audioLink}" preload="auto"></audio>
+          <div style="position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent, rgba(0,0,0,0.9)); padding:15px; display:flex; align-items:center; gap:10px;">
+            <button id="ppBtn" style="background:#ff6b1a; border:none; color:white; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:18px;">▶</button>
+            <input type="range" id="sBar" min="0" max="100" value="0" style="flex:1; accent-color:#ff6b1a;">
+            <span id="tDisp" style="color:white; font-size:13px; min-width:80px; text-align:right;">0:00 / 0:00</span>
+          </div>
+        </div>`;
+      
+      setTimeout(() => {
+        const v = document.getElementById('mVid'), a = document.getElementById('mAud');
+        const b = document.getElementById('ppBtn'), s = document.getElementById('sBar'), t = document.getElementById('tDisp');
+        
+        b.onclick = () => {
+          if(v.paused) { Promise.all([v.play(), a.play()]).then(()=>b.textContent='⏸'); }
+          else { v.pause(); a.pause(); b.textContent='▶'; }
+        };
+        s.oninput = () => { const time=(s.value/100)*v.duration; v.currentTime=time; a.currentTime=time; };
+        v.ontimeupdate = () => {
+          if(!v.duration) return;
+          s.value=(v.currentTime/v.duration)*100;
+          const fmt=s=>`${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`;
+          t.textContent=`${fmt(v.currentTime)} / ${fmt(v.duration)}`;
+        };
+        v.onended = () => { b.textContent='▶'; s.value=0; };
+        Promise.all([v.play(), a.play()]).then(()=>b.textContent='⏸').catch(e=>console.log(e));
+      }, 100);
     } else {
-      container.innerHTML = `<iframe src="${embedUrl}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+      // PLAYER NORMALE
+      const embed = getEmbedUrl(link);
+      if(link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) 
+        container.innerHTML = `<video src="${embed}" controls autoplay style="width:100%; aspect-ratio:16/9;"></video>`;
+      else 
+        container.innerHTML = `<iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
     }
-    
     modal.classList.add('active');
   }
 
@@ -499,10 +337,7 @@
     document.getElementById('playerModal').classList.remove('active');
     document.getElementById('videoContainer').innerHTML = '';
   }
-
-  document.addEventListener('keydown', function(event) {
-    if (event.key === "Escape") closePlayer();
-  });
+  document.addEventListener('keydown', e => { if(e.key==="Escape") closePlayer(); });
 </script>
 </body>
 </html>
