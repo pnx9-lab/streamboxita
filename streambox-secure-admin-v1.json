@@ -38,5 +38,21 @@
     "categoria": "Film",
     "copertina": "https://media.themoviedb.org/t/p/w220_and_h330_face/oW2CeCoFJKD57iyml0vWGRKKPaI.jpg",
     "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/iNpFgFgeD8u00HyloswG2l6L5OV.jpg"
+  },
+  {
+    "titolo": "Cicogne in missione",
+    "link": "https://vixcloud.cc/playlist/262928?cf=1&token=109e58c06e813ccda192e31045a747d7&expires=1801935255&scz=1&lang=it",
+    "audio": null,
+    "categoria": "Film",
+    "copertina": "https://media.themoviedb.org/t/p/w220_and_h330_face/2BxLZPzxbSow2jfkF2cD8mnNTwD.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/3dhuShnYmB0UOQrn8v8gT9DBf0T.jpg"
+  },
+  {
+    "titolo": "Prendi il volo",
+    "link": "https://vixcloud.cc/playlist/203865?cf=1&token=af1b4c45a2570884b22055452a1ca634&expires=1801935688&scz=1&lang=it",
+    "audio": null,
+    "categoria": "Film",
+    "copertina": "https://media.themoviedb.org/t/p/w220_and_h330_face/k9GFFjNLMUOE5bquhjx5c6QQcvi.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/d1ECsrOqB17DamTMPtiUTd6HdXd.jpg"
   }
 ]
