@@ -143,13 +143,13 @@
   }
   .player-close-btn:hover { background: #ff6b1a; }
 
-  /* SCHERMATA LOGIN / RUOLO */
+  /* SCHERMATA LOGIN PULITA */
   #loginScreen {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: #000; z-index: 9999; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
   }
-  .login-box { text-align: center; max-width: 400px; padding: 20px; }
+  .login-box { text-align: center; max-width: 350px; padding: 20px; }
   .login-box input {
     padding: 12px; border-radius: 5px; border: 1px solid #444;
     background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%;
@@ -159,9 +159,8 @@
     padding: 12px 30px; background: #ff6b1a; color: white; border: none;
     border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%;
   }
-  .role-info { margin-top: 15px; font-size: 12px; color: #666; }
 
-  /* PANNELLO ADMIN (AGGIUNGI VIDEO) */
+  /* PANNELLO ADMIN */
   #adminPanel {
     display: none; background: #1a1a1a; padding: 20px; margin: 80px 60px 20px;
     border-radius: 10px; border: 1px solid #ff6b1a;
@@ -189,17 +188,13 @@
 </head>
 <body>
 
-<!-- SCHERMATA LOGIN -->
+<!-- SCHERMATA LOGIN (SENZA SCRITTE EXTRA) -->
 <div id="loginScreen">
   <div class="login-box">
     <h1 style="color:#ff6b1a; margin-bottom:20px;">StreamBox</h1>
-    <p style="margin-bottom:15px; color:#888;">Inserisci la password per accedere</p>
     <input type="password" id="passInput" placeholder="Password..." onkeypress="if(event.key==='Enter') checkPass()">
     <button onclick="checkPass()">Entra</button>
     <p id="errorMsg" style="color:red; margin-top:10px; display:none;">Password errata!</p>
-    <div class="role-info">
-      Utente: iosonoladmin | Admin: tech2009@
-    </div>
   </div>
 </div>
 
@@ -213,9 +208,9 @@
   </div>
 </header>
 
-<!-- PANNELLO ADMIN (Visibile solo se admin) -->
+<!-- PANNELLO ADMIN -->
 <div id="adminPanel">
-  <h3>🛠️ Pannello Admin - Aggiungi Video Privato</h3>
+  <h3>🛠️ Aggiungi Video Privato</h3>
   <div class="admin-form">
     <input type="text" id="newTitle" placeholder="Titolo">
     <input type="text" id="newLink" placeholder="Link Video">
@@ -259,12 +254,12 @@
 </div>
 
 <script>
-  let currentVideos = []; // Lista attiva (pubblica O privata)
+  let currentVideos = [];
   let currentHeroIndex = 0;
   let heroInterval;
   let isAdmin = false;
 
-  // --- GESTIONE PASSWORD E RUOLI ---
+  // --- GESTIONE PASSWORD ---
   function checkPass() {
     const pass = document.getElementById('passInput').value;
     
@@ -283,7 +278,6 @@
     document.getElementById('loginScreen').style.display = 'none';
     sessionStorage.setItem('role', isAdmin ? 'admin' : 'user');
     
-    // Mostra pannello admin se necessario
     if(isAdmin) {
       document.getElementById('adminPanel').style.display = 'block';
     }
@@ -291,7 +285,7 @@
     loadLibrary();
   }
 
-  // Controlla sessione esistente al caricamento
+  // Controlla sessione esistente
   const savedRole = sessionStorage.getItem('role');
   if(savedRole === 'admin') {
     isAdmin = true;
@@ -307,11 +301,9 @@
   // --- CARICAMENTO LIBRERIE SEPARATE ---
   function loadLibrary() {
     if(isAdmin) {
-      // ADMIN: Carica SOLO la lista privata da localStorage
       currentVideos = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
-      document.getElementById('listTitle').textContent = 'Libreria Privata (Admin)';
+      document.getElementById('listTitle').textContent = 'Libreria Privata';
     } else {
-      // UTENTE: Carica SOLO la lista pubblica da videos.json
       fetch('videos.json')
         .then(response => response.json())
         .then(data => {
@@ -323,15 +315,14 @@
         .catch(err => {
           document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore nel caricamento di videos.json.</p>';
         });
-      return; // Esce perché il fetch è asincrono
+      return;
     }
     
-    // Se siamo admin, rendiamo subito dopo il fetch sincrono
     renderVideos(currentVideos);
     startHeroSlider();
   }
 
-  // --- FUNZIONI ADMIN (Solo per lista privata) ---
+  // --- FUNZIONI ADMIN ---
   function addVideo() {
     const title = document.getElementById('newTitle').value;
     const link = document.getElementById('newLink').value;
@@ -342,20 +333,18 @@
     
     const newVideo = { titolo: title, link, categoria: cat, copertina: poster };
     
-    // Salva nella lista PRIVATA dell'admin
     currentVideos.push(newVideo);
     localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
     
     renderVideos(currentVideos);
     
-    // Pulisci form
     document.getElementById('newTitle').value = '';
     document.getElementById('newLink').value = '';
     document.getElementById('newPoster').value = '';
   }
 
   function deleteVideo(index) {
-    if(confirm("Eliminare questo video dalla libreria privata?")) {
+    if(confirm("Eliminare questo video?")) {
       currentVideos.splice(index, 1);
       localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
       renderVideos(currentVideos);
@@ -397,7 +386,7 @@
     }
   }
 
-  // --- RICERCA INTELLIGENTE ---
+  // --- RICERCA ---
   function cercaVideo() {
     const query = document.getElementById('searchBar').value.toLowerCase().trim();
     const hero = document.getElementById('heroSection');
@@ -420,7 +409,7 @@
   function resetView() {
     document.getElementById('searchBar').value = '';
     document.getElementById('heroSection').style.display = 'flex';
-    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata (Admin)' : 'Tutti i Video';
+    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata' : 'Tutti i Video';
     document.getElementById('navBackBtn').classList.remove('visible');
     startHeroSlider();
     renderVideos(currentVideos);
@@ -432,14 +421,14 @@
     grid.innerHTML = '';
     
     if(list.length === 0) {
-      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato in questa libreria.</p>';
+      grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato.</p>';
       return;
     }
 
     list.forEach((video, index) => {
       const card = document.createElement('div');
       card.className = 'card';
-      if(isAdmin) card.classList.add('admin-mode'); // Attiva modalità admin
+      if(isAdmin) card.classList.add('admin-mode');
       
       card.onclick = (e) => {
         if(e.target.classList.contains('delete-overlay')) return;
