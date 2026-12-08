@@ -4,13 +4,15 @@
     "link": "https://vixcloud.cc/playlist/802504?cf=1&token=d6687184b6c47d0dfc71332fb8eb8701&expires=1801911385&scz=1&lang=it",
     "audio": null,
     "categoria": "Film",
-    "copertina": "https://s3.amazonaws.com/nightjarprod/content/uploads/sites/329/2026/08/18125113/orkLtdgMGiO9rTVMqJ1kKwrnup1-scaled.jpg"
+    "copertina": "https://s3.amazonaws.com/nightjarprod/content/uploads/sites/329/2026/08/18125113/orkLtdgMGiO9rTVMqJ1kKwrnup1-scaled.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/rueyXwlewVPAP5NkqCUJx4RjhqB.jpg",
   },
   {
     "titolo": "Il Gladiatore II",
     "link": "https://vixcloud.cc/playlist/277319?cf=1&token=bda4b4fb2b46e0e56ee0390294bc8d7f&expires=1801912255&scz=1&lang=it",
     "audio": null,
     "categoria": "Film",
-    "copertina": "https://eaglepictures.com/upload/film/locandina-1727168677-il-gladiatore-II-locandina.jpg"
+    "copertina": "https://eaglepictures.com/upload/film/locandina-1727168677-il-gladiatore-II-locandina.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/8mjYwWT50GkRrrRdyHzJorfEfcl.jpg"
   }
 ]
