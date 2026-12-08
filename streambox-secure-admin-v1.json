@@ -14,5 +14,13 @@
     "categoria": "Film",
     "copertina": "https://eaglepictures.com/upload/film/locandina-1727168677-il-gladiatore-II-locandina.jpg",
     "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/8mjYwWT50GkRrrRdyHzJorfEfcl.jpg"
+  },
+  {
+    "titolo": "Super Mario Bros",
+    "link": "https://vixcloud.cc/playlist/696342?cf=1&token=0f585e9f80bd795088adb960856c7b7d&expires=1801922466&scz=1&lang=it",
+    "audio": null,
+    "categoria": "Film",
+    "copertina": "https://m.media-amazon.com/images/I/91zqGNzwk5L._AC_UF1000,1000_QL80_.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/iJQIbOPm81fPEGKt5BPuZmfnA54.jpg"
   }
 ]
