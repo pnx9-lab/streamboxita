@@ -22,5 +22,21 @@
     "categoria": "Film",
     "copertina": "https://m.media-amazon.com/images/I/91zqGNzwk5L._AC_UF1000,1000_QL80_.jpg",
     "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/iJQIbOPm81fPEGKt5BPuZmfnA54.jpg"
+  },
+  {
+    "titolo": "Nut Job",
+    "link": "https://vixcloud.cc/playlist/280493?type=video&rendition=720p&token=rlC_gF5nSKipPlqce3t1IQ&expires=1801933820&edge=sc-u11-01&scz=1&cf=1",
+    "audio": null,
+    "categoria": "Film",
+    "copertina": "https://media.themoviedb.org/t/p/w220_and_h330_face/dzyLt1UZZoLWn6aQEcJLyfutkuf.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/bd1X5nNrrAHVGG0MxsAeCOPPh1w.jpg"
+  },
+  {
+    "titolo": "Robinson Crusoe",
+    "link": "https://vixcloud.cc/playlist/269718?cf=1&token=16710474931e6c47a04f3799ba99ef81&expires=1801934564&scz=1&lang=it",
+    "audio": null,
+    "categoria": "Film",
+    "copertina": "https://media.themoviedb.org/t/p/w220_and_h330_face/oW2CeCoFJKD57iyml0vWGRKKPaI.jpg",
+    "poster_hero": "https://media.themoviedb.org/t/p/w533_and_h300_face/iNpFgFgeD8u00HyloswG2l6L5OV.jpg"
   }
 ]
