@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamBox 4.2</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+  body { background: #050505; color: #fff; min-height: 100vh; overflow-x: hidden; }
+  
+  /* HEADER */
+  header { position: fixed; top: 0; left: 0; right: 0; height: 70px; background: rgba(5,5,5,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; padding: 0 40px; z-index: 100; }
+  .header-left { display: flex; align-items: center; gap: 20px; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  
+  .back-btn { background: rgba(255,255,255,0.05); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: none; align-items: center; justify-content: center; transition: 0.2s; }
+  .back-btn:hover { background: #ff6b1a; }
+  .back-btn.visible { display: flex; }
+  
+  .logo { font-size: 24px; font-weight: 800; color: #ff6b1a; cursor: pointer; user-select: none; }
+  .logo span { color: #fff; }
+  
+  .search-input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); padding: 10px 18px; border-radius: 30px; color: white; width: 200px; outline: none; transition: 0.3s; font-size: 14px; }
+  .search-input:focus { border-color: #ff6b1a; width: 260px; }
+  
+  /* BOTTONE MODIFICA GLOBALE */
+  .edit-toggle-btn { 
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
+    color: white; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; 
+    display: flex; align-items: center; justify-content: center; font-size: 16px; transition: 0.2s;
+  }
+  .edit-toggle-btn:hover { background: #2196F3; border-color: #2196F3; transform: scale(1.1); }
+  .edit-toggle-btn.active { background: #2196F3; border-color: #2196F3; box-shadow: 0 0 15px rgba(33,150,243,0.4); }
+  
+  .logout-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 8px 18px; border-radius: 30px; cursor: pointer; font-size: 13px; font-weight: 600; display: none; transition: 0.2s; }
+  .logout-btn:hover { background: #f44336; border-color: #f44336; }
+  .logout-btn.visible { display: block; }
+
+  /* HERO */
+  .hero { height: 85vh; position: relative; display: flex; align-items: center; padding: 0 60px; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center 20%; z-index: 0; transition: opacity 1s ease; }
+  .hero-overlay { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to right, #050505 0%, rgba(5,5,5,0.8) 30%, transparent 70%), linear-gradient(to top, #050505 0%, transparent 40%); }
+  .hero-content { position: relative; z-index: 2; max-width: 650px; animation: slideUp 0.8s ease-out; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-tag { display: inline-block; background: #ff6b1a; color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-bottom: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(40px, 6vw, 72px); margin-bottom: 16px; line-height: 1.05; font-weight: 900; text-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+  .hero p { font-size: 18px; color: #ccc; margin-bottom: 35px; line-height: 1.6; max-width: 500px; }
+  .btn-play { padding: 16px 36px; background: #ff6b1a; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; box-shadow: 0 8px 30px rgba(255,107,26,0.3); }
+  .btn-play:hover { background: #ff8533; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,107,26,0.5); }
+
+  /* GRIGLIA & CARD */
+  .section { padding: 40px 60px 80px; }
+  .section-title { font-size: 22px; margin-bottom: 25px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+  .section-title::before { content: ''; width: 4px; height: 24px; background: #ff6b1a; border-radius: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+  .card { background: #111; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; border: 1px solid rgba(255,255,255,0.05); position: relative; aspect-ratio: 2/3; }
+  .card:hover { transform: translateY(-8px) scale(1.03); border-color: rgba(255,107,26,0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.6); z-index: 10; }
+  .thumb { width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+  .card:hover .thumb img { transform: scale(1.1); }
+  .play-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); opacity: 0; transition: 0.3s; background: rgba(255,107,26,0.95); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+  .card:hover .play-icon { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .info { position: absolute; bottom: 0; left: 0; right: 0; padding: 15px; background: linear-gradient(to top, rgba(0,0,0,0.95), transparent); }
+  .title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+  .cat { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  
+  /* ADMIN ACTIONS SU CARD (visibili solo in edit mode) */
+  .admin-actions { position: absolute; top: 10px; right: 10px; display: none; gap: 6px; z-index: 20; }
+  .card.edit-mode .admin-actions { display: flex; }
+  .action-btn { width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; color: white; transition: 0.2s; backdrop-filter: blur(4px); }
+  .btn-edit-card { background: rgba(33,150,243,0.9); }
+  .btn-del-card { background: rgba(244,67,54,0.9); }
+  .action-btn:hover { transform: scale(1.15); }
+
+  /* PLAYER MODALE */
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+  .modal.active { display: flex; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .player-wrapper { width: 90%; max-width: 1200px; position: relative; }
+  .video-frame { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 0 80px rgba(255,107,26,0.15); background: #000; aspect-ratio: 16/9; border: 1px solid rgba(255,255,255,0.05); }
+  iframe, video { width: 100%; height: 100%; border: none; display: block; }
+  .player-close-btn { position: absolute; top: -50px; right: 0; color: white; font-size: 14px; cursor: pointer; background: rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 30px; display: flex; align-items: center; gap: 8px; transition: 0.3s; z-index: 20; font-weight: 600; border: 1px solid rgba(255,255,255,0.1); }
+  .player-close-btn:hover { background: #ff6b1a; border-color: #ff6b1a; }
+
+  /* LOGIN OVERLAY PRINCIPALE */
+  #loginScreen { position: fixed; inset: 0; background: #050505; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .login-box { text-align: center; max-width: 380px; padding: 50px 40px; background: #111; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 80px rgba(0,0,0,0.8); }
+  .login-box h1 { color: #ff6b1a; margin-bottom: 10px; font-size: 32px; font-weight: 900; }
+  .login-box p { color: #666; margin-bottom: 30px; font-size: 14px; }
+  .login-box input { padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%; font-size: 16px; text-align: center; transition: 0.3s; }
+  .login-box input:focus { border-color: #ff6b1a; outline: none; }
+  .login-box button { padding: 14px; background: #ff6b1a; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 16px; width: 100%; transition: 0.3s; }
+  .login-box button:hover { background: #ff8533; }
+  #errorMsg { color: #f44336; margin-top: 15px; font-size: 13px; display: none; font-weight: 600; }
+
+  /* OVERLAY PASSWORD SICUREZZA EDIT MODE */
+  #securityOverlay { 
+    position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9998; 
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    backdrop-filter: blur(15px);
+  }
+  #securityOverlay.active { display: flex; animation: fadeIn 0.3s ease; }
+  .security-box { text-align: center; max-width: 350px; padding: 40px; background: #111; border-radius: 20px; border: 1px solid rgba(33,150,243,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+  .security-box h2 { color: #2196F3; margin-bottom: 10px; font-size: 24px; font-weight: 800; }
+  .security-box p { color: #666; margin-bottom: 25px; font-size: 14px; }
+  .security-box input { padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%; font-size: 16px; text-align: center; transition: 0.3s; }
+  .security-box input:focus { border-color: #2196F3; outline: none; }
+  .security-box button { padding: 14px; background: #2196F3; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 16px; width: 100%; transition: 0.3s; }
+  .security-box button:hover { background: #42A5F5; }
+  .close-security { position: absolute; top: 30px; right: 40px; color: white; font-size: 28px; cursor: pointer; transition: 0.3s; }
+  .close-security:hover { color: #f44336; transform: rotate(90deg); }
+  #securityError { color: #f44336; margin-top: 15px; font-size: 13px; display: none; font-weight: 600; }
+
+  /* OVERLAY AGGIUNGI/MODIFICA FILM */
+  #filmEditorOverlay { 
+    position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9997; 
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    backdrop-filter: blur(15px);
+  }
+  #filmEditorOverlay.active { display: flex; animation: fadeIn 0.3s ease; }
+  .editor-box { text-align: left; max-width: 500px; padding: 40px; background: #111; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.8); width: 90%; }
+  .editor-box h2 { color: #ff6b1a; margin-bottom: 25px; font-size: 24px; font-weight: 800; text-align: center; }
+  .editor-form { display: flex; flex-direction: column; gap: 12px; }
+  .editor-form input, .editor-form select { padding: 14px; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 10px; font-size: 14px; transition: 0.3s; }
+  .editor-form input:focus, .editor-form select:focus { border-color: #ff6b1a; outline: none; }
+  .editor-buttons { display: flex; gap: 10px; margin-top: 10px; }
+  .editor-buttons button { flex: 1; padding: 14px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 15px; transition: 0.3s; }
+  .btn-save { background: #ff6b1a; color: white; }
+  .btn-save:hover { background: #ff8533; }
+  .btn-cancel-editor { background: #333; color: white; }
+  .btn-cancel-editor:hover { background: #444; }
+  .btn-delete-confirm { background: #f44336; color: white; }
+  .btn-delete-confirm:hover { background: #d32f2f; }
+  .close-editor { position: absolute; top: 30px; right: 40px; color: white; font-size: 28px; cursor: pointer; transition: 0.3s; }
+  .close-editor:hover { color: #f44336; transform: rotate(90deg); }
+
+  @media (max-width: 768px) { 
+    header { padding: 0 20px; }
+    .hero { padding: 0 20px; height: 70vh; } 
+    .hero h1 { font-size: 36px; } 
+    .section { padding: 30px 20px; } 
+    .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
+    .search-input { width: 120px; }
+    .search-input:focus { width: 150px; }
+  }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<!-- LOGIN PRINCIPALE -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>StreamBox</h1>
+    <p>Inserisci la password per accedere</p>
+    <input type="password" id="passInput" placeholder="Password..." onkeypress="if(event.key==='Enter') checkPass()" autocomplete="off">
+    <button onclick="checkPass()">Accedi</button>
+    <p id="errorMsg">Password errata!</p>
+  </div>
+</div>
+
+<!-- OVERLAY PASSWORD SICUREZZA EDIT MODE -->
+<div id="securityOverlay">
+  <div class="close-security" onclick="closeSecurityOverlay()">✕</div>
+  <div class="security-box">
+    <h2>🔒 Modalità Modifica</h2>
+    <p>Inserisci la password di sicurezza per abilitare le modifiche</p>
+    <input type="password" id="securityPassInput" placeholder="Password di sicurezza..." onkeypress="if(event.key==='Enter') verifySecurityPass()" autocomplete="off">
+    <button onclick="verifySecurityPass()">Sblocca Modifiche</button>
+    <p id="securityError">Password di sicurezza errata!</p>
+  </div>
+</div>
+
+<!-- OVERLAY EDITOR FILM (Aggiungi/Modifica/Elimina) -->
+<div id="filmEditorOverlay">
+  <div class="close-editor" onclick="closeFilmEditor()">✕</div>
+  <div class="editor-box">
+    <h2 id="editorTitle">➕ Aggiungi Film</h2>
+    <div class="editor-form">
+      <input type="hidden" id="editFilmIndex" value="-1">
+      <input type="text" id="edTitle" placeholder="Titolo del film">
+      <input type="text" id="edLink" placeholder="Link Video (VixCloud, YouTube, Vimeo...)">
+      <input type="text" id="edAudio" placeholder="Link Audio Separato (opzionale)">
+      <select id="edCat"><option value="Film">Film</option><option value="Serie">Serie TV</option><option value="Documentario">Documentario</option></select>
+      <input type="text" id="edPoster" placeholder="URL Copertina Verticale">
+      <input type="text" id="edHero" placeholder="URL Poster Orizzontale (Hero)">
+      <div class="editor-buttons" id="editorBtnGroup">
+        <button class="btn-save" onclick="saveFilmFromEditor()">💾 Salva</button>
+        <button class="btn-cancel-editor" onclick="closeFilmEditor()">Annulla</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-left">
+    <button class="back-btn" id="navBackBtn" onclick="resetView()">⬅</button>
+    <div class="logo" onclick="resetView()">Stream<span>Box</span></div>
+  </div>
+  <div class="header-right">
+    <div class="search-container">
+      <input type="text" class="search-input" id="searchBar" placeholder="Cerca film..." oninput="cercaVideo()">
+    </div>
+    <!-- BOTTONE MATITA GLOBALE -->
+    <button class="edit-toggle-btn" id="editToggleBtn" onclick="openSecurityOverlay()" title="Abilita modalità modifica">✏️</button>
+    <button id="logoutBtn" class="logout-btn" onclick="doLogout()">🚪 Esci</button>
+  </div>
+</header>
+
+<div class="hero" id="heroSection">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-tag">🔥 IN EVIDENZA</span>
+    <h1 id="heroTitle">Caricamento...</h1>
+    <p id="heroDesc">La tua collezione personale.</p>
+    <button class="btn-play" id="heroBtn" style="display:none;">▶ Guarda Ora</button>
+  </div>
+</div>
+
+<div class="section" id="mainSection">
+  <h2 class="section-title" id="listTitle">Film Popolari</h2>
+  <div class="grid" id="videoGrid"><div style="color:#444; padding: 40px 0; text-align:center;">Caricamento libreria...</div></div>
+</div>
+
+<div class="modal" id="playerModal">
+  <div class="player-wrapper">
+    <div class="player-close-btn" onclick="closePlayer()">✕ Chiudi Player</div>
+    <div class="video-frame" id="videoContainer"></div>
+  </div>
+</div>
+
+<script>
+  // DATI DI DEFAULT OFFUSCATI
+  const _defaultPublic = [
+    {"t":"c'è ancora domani","l":"https://vixcloud.cc/playlist/191251?type=video&rendition=720p&token=pUkSaqecL0PXw9Hioro3SQ&expires=1801865125&edge=sc-u17-01&scz=1&cf=1","c":"Film","p":"https://www.impawards.com/intl/italy/2023/posters/ce_ancora_domani.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/fNXUCk54vGcoKr34olN14ohUSFY.jpg"},
+    {"t":"Mia","l":"https://vixcloud.cc/playlist/787230?type=video&rendition=720p&token=EkQLfNxnDZBad24SvD8wTA&expires=1801864999&edge=sc-u20-01&scz=1&cf=1","c":"Film","p":"https://a.ltrbxd.com/resized/film-poster/9/6/5/5/9/3/965593-mia-2023-0-230-0-345-crop.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/A0o5gGHzumZMmDLQFCPNCV5uXqw.jpg"},
+    {"t":"io sono babbo natale","l":"https://vixcloud.cc/playlist/76940?type=video&rendition=720p&token=qT0wkqI4J9mZaJJnI-TOXA&expires=1801855041&edge=sc-u9-01&scz=1&cf=1","c":"Film","p":"https://www.luckyred.it/wp-content/uploads/2021/10/iosonobabbonatale_manifestoweb.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/uPspRqWtWhLFGkrW1Lkv3XFXxSG.jpg"},
+    {"t":"Iqbal","l":"https://vimeo.com/621566776?fl=pl&fe=cm","c":"Film","p":"https://m.media-amazon.com/images/M/MV5BZjE5YmYxYzItYWIxMy00MDJmLTk1NjItOTY0ODRlZTUyNDNiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/nfmqhIjL0wGDh9NTE1QxdWRoLWn.jpg"}
+  ];
+  const _defaultAdmin = [
+    {"t":"coyote vs ACME","l":"https://vixcloud.cc/playlist/802504?cf=1&token=d6687184b6c47d0dfc71332fb8eb8701&expires=1801911385&scz=1&lang=it","a":null,"c":"Film","p":"https://s3.amazonaws.com/nightjarprod/content/uploads/sites/329/2026/08/18125113/orkLtdgMGiO9rTVMqJ1kKwrnup1-scaled.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/rueyXwlewVPAP5NkqCUJx4RjhqB.jpg"},
+    {"t":"Il Gladiatore II","l":"https://vixcloud.cc/playlist/277319?cf=1&token=bda4b4fb2b46e0e56ee0390294bc8d7f&expires=1801912255&scz=1&lang=it","a":null,"c":"Film","p":"https://eaglepictures.com/upload/film/locandina-1727168677-il-gladiatore-II-locandina.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/8mjYwWT50GkRrrRdyHzJorfEfcl.jpg"},
+    {"t":"Super Mario Bros","l":"https://vixcloud.cc/playlist/696342?cf=1&token=0f585e9f80bd795088adb960856c7b7d&expires=1801922466&scz=1&lang=it","a":null,"c":"Film","p":"https://m.media-amazon.com/images/I/91zqGNzwk5L._AC_UF1000,1000_QL80_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/iJQIbOPm81fPEGKt5BPuZmfnA54.jpg"},
+    {"t":"Nut Job 2","l":"https://vixcloud.cc/playlist/280493?type=video&rendition=720p&token=rlC_gF5nSKipPlqce3t1IQ&expires=1801933820&edge=sc-u11-01&scz=1&cf=1","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/dzyLt1UZZoLWn6aQEcJLyfutkuf.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/bd1X5nNrrAHVGG0MxsAeCOPPh1w.jpg"},
+    {"t":"Robinson Crusoe","l":"https://vixcloud.cc/playlist/269718?cf=1&token=16710474931e6c47a04f3799ba99ef81&expires=1801934564&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/oW2CeCoFJKD57iyml0vWGRKKPaI.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/iNpFgFgeD8u00HyloswG2l6L5OV.jpg"},
+    {"t":"Cicogne in missione","l":"https://vixcloud.cc/playlist/262928?cf=1&token=109e58c06e813ccda192e31045a747d7&expires=1801935255&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/2BxLZPzxbSow2jfkF2cD8mnNTwD.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/3dhuShnYmB0UOQrn8v8gT9DBf0T.jpg"},
+    {"t":"Prendi il volo","l":"https://vixcloud.cc/playlist/203865?cf=1&token=af1b4c45a2570884b22055452a1ca634&expires=1801935688&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/k9GFFjNLMUOE5bquhjx5c6QQcvi.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/d1ECsrOqB17DamTMPtiUTd6HdXd.jpg"}
+  ];
+
+  let currentVideos = [];
+  let currentHeroIndex = 0;
+  let heroInterval;
+  let isAdmin = false;
+  let isEditMode = false;
+
+  // HASH PASSWORD SICUREZZA EDIT MODE (corrisponde a "1675")
+  const SECURITY_HASH = "38f13ba4550b60ae975cb2a6efd68b795f4c026ea25b162d316a9d00182cd92d";
+
+  async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // LOGIN PRINCIPALE
+  function checkPass() {
+    const pass = document.getElementById('passInput').value;
+    if(pass === "tech2009@") { isAdmin = true; enterSite(); }
+    else if(pass === "iosonoladmin") { isAdmin = false; enterSite(); }
+    else { document.getElementById('errorMsg').style.display = 'block'; }
+  }
+
+  window.doLogout = () => {
+    sessionStorage.removeItem('role');
+    localStorage.removeItem('editModeActive');
+    location.reload();
+  };
+
+  function enterSite() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('logoutBtn').classList.add('visible');
+    sessionStorage.setItem('role', isAdmin ? 'admin' : 'user');
+    loadLibrary();
+  }
+
+  const savedRole = sessionStorage.getItem('role');
+  if(savedRole === 'admin') { isAdmin = true; document.getElementById('loginScreen').style.display = 'none'; document.getElementById('logoutBtn').classList.add('visible'); loadLibrary(); }
+  else if(savedRole === 'user') { isAdmin = false; document.getElementById('loginScreen').style.display = 'none'; document.getElementById('logoutBtn').classList.add('visible'); loadLibrary(); }
+
+  function mapData(raw) { return raw.map(v => ({ titolo: v.t, link: v.l, audio: v.a || null, categoria: v.c, copertina: v.p, poster_hero: v.h })); }
+
+  // CARICAMENTO CON PERSISTENZA
+  function loadLibrary() {
+    const storageKey = isAdmin ? 'adminPrivateList' : 'publicUserList';
+    let stored = JSON.parse(localStorage.getItem(storageKey));
+    
+    if (!stored || stored.length === 0) {
+      // Prima volta: usa i dati di default
+      stored = mapData(isAdmin ? _defaultAdmin : _defaultPublic);
+      localStorage.setItem(storageKey, JSON.stringify(stored));
+    }
+    
+    currentVideos = stored;
+    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata' : 'Film Popolari';
+    
+    // Ripristina modalità edit se era attiva
+    if(localStorage.getItem('editModeActive') === 'true') {
+      isEditMode = true;
+      document.getElementById('editToggleBtn').classList.add('active');
+    }
+    
+    renderVideos(currentVideos);
+    startHeroSlider();
+  }
+
+  // --- GESTIONE MODALITÀ EDIT CON PASSWORD SICUREZZA ---
+  window.openSecurityOverlay = () => {
+    if(isEditMode) {
+      // Se già in edit mode, disabilitalo
+      isEditMode = false;
+      localStorage.removeItem('editModeActive');
+      document.getElementById('editToggleBtn').classList.remove('active');
+      renderVideos(currentVideos);
+    } else {
+      // Apri overlay password sicurezza
+      document.getElementById('securityOverlay').classList.add('active');
+      document.getElementById('securityPassInput').value = '';
+      document.getElementById('securityError').style.display = 'none';
+      setTimeout(() => document.getElementById('securityPassInput').focus(), 100);
+    }
+  };
+
+  window.closeSecurityOverlay = () => {
+    document.getElementById('securityOverlay').classList.remove('active');
+  };
+
+  async function verifySecurityPass() {
+    const pass = document.getElementById('securityPassInput').value;
+    const hashed = await sha256(pass);
+    if(hashed === SECURITY_HASH) {
+      isEditMode = true;
+      localStorage.setItem('editModeActive', 'true');
+      document.getElementById('editToggleBtn').classList.add('active');
+      closeSecurityOverlay();
+      renderVideos(currentVideos);
+    } else {
+      document.getElementById('securityError').style.display = 'block';
+    }
+  }
+
+  // --- EDITOR FILM OVERLAY ---
+  window.openFilmEditor = (index = -1) => {
+    const editor = document.getElementById('filmEditorOverlay');
+    const titleEl = document.getElementById('editorTitle');
+    const btnGroup = document.getElementById('editorBtnGroup');
+    
+    document.getElementById('editFilmIndex').value = index;
+    
+    if(index > -1) {
+      // MODIFICA
+      const v = currentVideos[index];
+      titleEl.textContent = '✏️ Modifica Film';
+      document.getElementById('edTitle').value = v.titolo;
+      document.getElementById('edLink').value = v.link;
+      document.getElementById('edAudio').value = v.audio || '';
+      document.getElementById('edCat').value = v.categoria;
+      document.getElementById('edPoster').value = v.copertina || '';
+      document.getElementById('edHero').value = v.poster_hero || '';
+      btnGroup.innerHTML = `<button class="btn-save" onclick="saveFilmFromEditor()">💾 Salva Modifiche</button><button class="btn-delete-confirm" onclick="confirmDelete(${index})">🗑️ Elimina</button><button class="btn-cancel-editor" onclick="closeFilmEditor()">Annulla</button>`;
+    } else {
+      // AGGIUNGI NUOVO
+      titleEl.textContent = '➕ Aggiungi Film';
+      ['edTitle','edLink','edAudio','edPoster','edHero'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('edCat').value = 'Film';
+      btnGroup.innerHTML = `<button class="btn-save" onclick="saveFilmFromEditor()">➕ Aggiungi</button><button class="btn-cancel-editor" onclick="closeFilmEditor()">Annulla</button>`;
+    }
+    
+    editor.classList.add('active');
+    setTimeout(() => document.getElementById('edTitle').focus(), 100);
+  };
+
+  window.closeFilmEditor = () => {
+    document.getElementById('filmEditorOverlay').classList.remove('active');
+  };
+
+  window.saveFilmFromEditor = () => {
+    const idx = parseInt(document.getElementById('editFilmIndex').value);
+    const t = document.getElementById('edTitle').value.trim();
+    const l = document.getElementById('edLink').value.trim();
+    const a = document.getElementById('edAudio').value.trim();
+    const c = document.getElementById('edCat').value;
+    const p = document.getElementById('edPoster').value.trim();
+    const h = document.getElementById('edHero').value.trim();
+    
+    if(!t || !l) return alert("Titolo e Link sono obbligatori!");
+    
+    const videoObj = { titolo: t, link: l, audio: a || null, categoria: c, copertina: p || null, poster_hero: h || null };
+    
+    if(idx > -1) {
+      currentVideos[idx] = videoObj;
+    } else {
+      currentVideos.push(videoObj);
+    }
+    
+    const storageKey = isAdmin ? 'adminPrivateList' : 'publicUserList';
+    localStorage.setItem(storageKey, JSON.stringify(currentVideos));
+    
+    closeFilmEditor();
+    renderVideos(currentVideos);
+    startHeroSlider();
+  };
+
+  window.confirmDelete = (index) => {
+    if(confirm("Sei sicuro di voler eliminare questo film?")) {
+      currentVideos.splice(index, 1);
+      const storageKey = isAdmin ? 'adminPrivateList' : 'publicUserList';
+      localStorage.setItem(storageKey, JSON.stringify(currentVideos));
+      closeFilmEditor();
+      renderVideos(currentVideos);
+      startHeroSlider();
+    }
+  };
+
+  // RENDER CON CLASSI EDIT MODE
+  function renderVideos(list) {
+    const grid = document.getElementById('videoGrid');
+    grid.innerHTML = '';
+    if(list.length === 0) { grid.innerHTML = '<p style="color:#444; grid-column:1/-1; text-align:center; padding:60px 0;">Nessun film trovato.</p>'; return; }
+    
+    list.forEach((v, i) => {
+      const card = document.createElement('div');
+      card.className = 'card' + (isEditMode ? ' edit-mode' : '');
+      
+      card.onclick = (e) => { 
+        if(e.target.closest('.admin-actions')) return; 
+        if(!isEditMode) openPlayer(v.link, v.audio); 
+      };
+      
+      const img = v.copertina || 'https://via.placeholder.com/300x450/111/ff6b1a?text=No+Image';
+      let actions = '';
+      if(isEditMode) {
+        actions = `<div class="admin-actions">
+          <button class="action-btn btn-edit-card" onclick="event.stopPropagation(); openFilmEditor(${i})" title="Modifica">✎</button>
+          <button class="action-btn btn-del-card" onclick="event.stopPropagation(); confirmDelete(${i})" title="Elimina">✕</button>
+        </div>`;
+      }
+      
+      card.innerHTML = `${actions}<div class="thumb"><img src="${img}" loading="lazy"><div class="play-icon">▶</div></div><div class="info"><div class="title">${v.titolo}</div><div class="cat">${v.categoria}</div></div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  // HERO SLIDER
+  function updateHero(video) {
+    const hero = document.getElementById('heroSection');
+    const bg = document.getElementById('heroBg');
+    hero.style.opacity = 0;
+    setTimeout(() => {
+      const imgUrl = video.poster_hero || video.copertina;
+      bg.style.backgroundImage = imgUrl ? `url('${imgUrl}')` : 'linear-gradient(to bottom, #1a1a1a, #050505)';
+      document.getElementById('heroTitle').textContent = video.titolo;
+      document.getElementById('heroDesc').textContent = `Categoria: ${video.categoria}`;
+      const btn = document.getElementById('heroBtn');
+      btn.style.display = 'inline-flex';
+      btn.onclick = () => openPlayer(video.link, video.audio);
+      hero.style.opacity = 1;
+    }, 500);
+  }
+
+  function startHeroSlider() {
+    clearInterval(heroInterval);
+    if(currentVideos.length > 0) {
+      updateHero(currentVideos[0]);
+      heroInterval = setInterval(() => {
+        currentHeroIndex = (currentHeroIndex + 1) % currentVideos.length;
+        updateHero(currentVideos[currentHeroIndex]);
+      }, 6000);
+    }
+  }
+
+  // RICERCA
+  window.cercaVideo = () => {
+    const q = document.getElementById('searchBar').value.toLowerCase().trim();
+    const hero = document.getElementById('heroSection');
+    const listTitle = document.getElementById('listTitle');
+    const backBtn = document.getElementById('navBackBtn');
+    if(q.length > 0) {
+      hero.style.display = 'none'; backBtn.classList.add('visible'); clearInterval(heroInterval);
+      const f = currentVideos.filter(v => v.titolo.toLowerCase().includes(q));
+      listTitle.textContent = `Risultati per "${q}" (${f.length})`;
+      renderVideos(f);
+    } else resetView();
+  };
+
+  window.resetView = () => {
+    document.getElementById('searchBar').value = '';
+    document.getElementById('heroSection').style.display = 'flex';
+    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata' : 'Film Popolari';
+    document.getElementById('navBackBtn').classList.remove('visible');
+    startHeroSlider(); renderVideos(currentVideos);
+  };
+
+  // PLAYER
+  function getEmbedUrl(url) {
+    let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+    if(yt) return `https://www.youtube.com/embed/${yt[1]}`;
+    let vm = url.match(/vimeo\.com\/(\d+)/);
+    if(vm) return `https://player.vimeo.com/video/${vm[1]}`;
+    return url;
+  }
+
+  window.openPlayer = (link, audioLink = null) => {
+    const modal = document.getElementById('playerModal');
+    const container = document.getElementById('videoContainer');
+    container.innerHTML = ''; 
+
+    if (link.includes('.m3u8') || link.includes('vixcloud.cc') || link.includes('playlist')) {
+      const video = document.createElement('video');
+      video.controls = true; video.style.width = '100%'; video.style.height = '100%'; video.style.background = '#000';
+      container.appendChild(video);
+      if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+        const hls = new Hls(); hls.loadSource(link); hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(e=>{}));
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = link; video.addEventListener('loadedmetadata', () => video.play());
+      }
+    } else if (audioLink) {
+       container.innerHTML = `<div style="position:relative; width:100%; height:100%; background:#000;"><video id="mVid" src="${link}" muted playsinline style="width:100%; height:100%; object-fit:contain;"></video><audio id="mAud" src="${audioLink}" preload="auto"></audio><div style="position:absolute; bottom:20px; left:20px; z-index:10;"><button onclick="document.getElementById('mVid').play(); document.getElementById('mAud').play();" style="background:#ff6b1a; border:none; color:white; padding:10px 20px; border-radius:5px; cursor:pointer;">▶ AVVIA DOPPIO</button></div></div>`;
+      setTimeout(() => { const v=document.getElementById('mVid'); const a=document.getElementById('mAud'); v.play().then(()=>a.play()).catch(e=>{}); }, 500);
+    } else {
+      const embed = getEmbedUrl(link);
+      if(link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) container.innerHTML = `<video src="${embed}" controls autoplay style="width:100%; height:100%;"></video>`;
+      else container.innerHTML = `<iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media" style="width:100%; height:100%; border:none;"></iframe>`;
+    }
+    modal.classList.add('active');
+  };
+
+  window.closePlayer = () => {
+    document.getElementById('playerModal').classList.remove('active');
+    document.getElementById('videoContainer').innerHTML = '';
+  };
+  document.addEventListener('keydown', e => { 
+    if(e.key==="Escape") { closePlayer(); closeSecurityOverlay(); closeFilmEditor(); } 
+  });
+
+  // PROTEZIONI EXTRA
+  document.addEventListener('keydown', function(e) {
+    if(e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'u')) {
+      e.preventDefault(); return false;
+    }
+  });
+</script>
+</body>
+</html>
