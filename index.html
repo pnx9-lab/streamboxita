@@ -9,8 +9,6 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
   body { background: #0a0a0a; color: #fff; min-height: 100vh; overflow-x: hidden; }
-  
-  /* HEADER */
   header { position: fixed; top: 0; left: 0; right: 0; background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
   .header-left { display: flex; align-items: center; gap: 20px; }
   .back-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 20px; transition: 0.3s; backdrop-filter: blur(5px); }
@@ -21,29 +19,15 @@
   .search-container { position: relative; }
   .search-input { background: rgba(255,255,255,0.1); border: 1px solid #444; padding: 8px 15px; border-radius: 20px; color: white; width: 200px; outline: none; transition: 0.3s; backdrop-filter: blur(5px); }
   .search-input:focus { background: rgba(255,255,255,0.2); border-color: #ff6b1a; width: 250px; }
-
-  /* HERO CINEMATOGRAFICO */
   .hero { height: 85vh; position: relative; display: flex; align-items: center; padding: 0 60px; overflow: hidden; transition: opacity 0.5s ease-in-out; }
-  .hero-bg { 
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background-size: cover; background-position: center top;
-    z-index: 0; transition: background-image 0.8s ease-in-out;
-  }
-  /* Gradiente overlay professionale per leggibilità */
-  .hero::after {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(to right, rgba(10,10,10,0.98) 0%, rgba(10,10,10,0.7) 35%, rgba(10,10,10,0.1) 70%, transparent 100%),
-                linear-gradient(to top, #0a0a0a 0%, transparent 50%);
-    z-index: 1;
-  }
+  .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center top; z-index: 0; transition: background-image 0.8s ease-in-out; }
+  .hero::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to right, rgba(10,10,10,0.98) 0%, rgba(10,10,10,0.7) 35%, rgba(10,10,10,0.1) 70%, transparent 100%), linear-gradient(to top, #0a0a0a 0%, transparent 50%); z-index: 1; }
   .hero-content { position: relative; z-index: 2; max-width: 650px; }
   .hero-tag { display: inline-block; background: #ff6b1a; color: #fff; padding: 5px 14px; border-radius: 4px; font-size: 13px; font-weight: 800; margin-bottom: 20px; letter-spacing: 1px; text-transform: uppercase; }
   .hero h1 { font-size: 64px; margin-bottom: 15px; line-height: 1.05; text-shadow: 2px 4px 20px rgba(0,0,0,0.8); font-weight: 800; }
   .hero p { font-size: 19px; color: #e0e0e0; margin-bottom: 30px; line-height: 1.6; text-shadow: 1px 2px 10px rgba(0,0,0,0.9); max-width: 500px; }
   .btn-play { padding: 16px 40px; background: #ff6b1a; color: #fff; border: none; border-radius: 6px; font-size: 17px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; transition: 0.3s; box-shadow: 0 6px 20px rgba(255,107,26,0.4); }
   .btn-play:hover { background: #ff8533; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,107,26,0.6); }
-
-  /* GRIGLIA */
   .section { padding: 40px 60px; }
   .section-title { font-size: 24px; margin-bottom: 25px; border-left: 4px solid #ff6b1a; padding-left: 15px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; }
@@ -57,16 +41,12 @@
   .info { padding: 15px; }
   .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { font-size: 11px; color: #888; margin-top: 5px; text-transform: uppercase; }
-  
-  /* ADMIN ACTIONS */
   .admin-actions { position: absolute; top: 10px; right: 10px; display: none; gap: 5px; z-index: 20; }
   .card.admin-mode .admin-actions { display: flex; }
   .action-btn { width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; transition: 0.2s; }
   .btn-edit { background: #2196F3; }
   .btn-del { background: #f44336; }
   .action-btn:hover { transform: scale(1.1); }
-
-  /* PLAYER & LOGIN */
   .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 1000; align-items: center; justify-content: center; }
   .modal.active { display: flex; }
   .player-wrapper { width: 90%; max-width: 1100px; position: relative; }
@@ -74,27 +54,17 @@
   iframe, video { width: 100%; height: 100%; border: none; display: block; }
   .player-close-btn { position: absolute; top: -50px; right: 0; color: white; font-size: 16px; cursor: pointer; background: #333; padding: 8px 20px; border-radius: 20px; display: flex; align-items: center; gap: 8px; transition: 0.3s; z-index: 20; }
   .player-close-btn:hover { background: #ff6b1a; }
-  
   #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .login-box { text-align: center; max-width: 350px; padding: 20px; }
   .login-box input { padding: 12px; border-radius: 5px; border: 1px solid #444; background: #1a1a1a; color: white; margin-bottom: 15px; width: 100%; font-size: 16px; text-align: center; }
   .login-box button { padding: 12px 30px; background: #ff6b1a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; }
-  
   #adminPanel { display: none; background: #1a1a1a; padding: 20px; margin: 80px 60px 20px; border-radius: 10px; border: 1px solid #ff6b1a; }
   #adminPanel h3 { color: #ff6b1a; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
   .admin-form { display: flex; gap: 10px; flex-wrap: wrap; }
   .admin-form input, .admin-form select { padding: 10px; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 5px; flex: 1; min-width: 150px; }
   .admin-form button { padding: 10px 20px; background: #ff6b1a; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
   .cancel-edit { background: #666 !important; margin-left: 10px; display: none; }
-
-  @media (max-width: 768px) {
-    .hero { padding: 0 20px; height: 65vh; }
-    .hero h1 { font-size: 38px; }
-    .hero::after { background: linear-gradient(to top, #0a0a0a 0%, rgba(10,10,10,0.8) 100%); }
-    .section { padding: 20px; }
-    .thumb { height: 250px; }
-    #adminPanel { margin: 80px 20px 20px; }
-  }
+  @media (max-width: 768px) { .hero { padding: 0 20px; height: 65vh; } .hero h1 { font-size: 38px; } .hero::after { background: linear-gradient(to top, #0a0a0a 0%, rgba(10,10,10,0.8) 100%); } .section { padding: 20px; } .thumb { height: 250px; } #adminPanel { margin: 80px 20px 20px; } }
 </style>
 </head>
 <body>
@@ -156,12 +126,33 @@
 </div>
 
 <script>
+  // ==========================================
+  // DATI PUBBLICI OFFUSCATI - EMBEDDATI NELLO SCRIPT
+  // Nessun fetch esterno = massima sicurezza + velocità
+  // ==========================================
+  const _publicData = [
+    {"t":"c'è ancora domani","l":"https://vixcloud.cc/playlist/191251?type=video&rendition=720p&token=pUkSaqecL0PXw9Hioro3SQ&expires=1801865125&edge=sc-u17-01&scz=1&cf=1","c":"Film","p":"https://www.impawards.com/intl/italy/2023/posters/ce_ancora_domani.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/fNXUCk54vGcoKr34olN14ohUSFY.jpg"},
+    {"t":"Mia","l":"https://vixcloud.cc/playlist/787230?type=video&rendition=720p&token=EkQLfNxnDZBad24SvD8wTA&expires=1801864999&edge=sc-u20-01&scz=1&cf=1","c":"Film","p":"https://a.ltrbxd.com/resized/film-poster/9/6/5/5/9/3/965593-mia-2023-0-230-0-345-crop.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/A0o5gGHzumZMmDLQFCPNCV5uXqw.jpg"},
+    {"t":"io sono babbo natale","l":"https://vixcloud.cc/playlist/76940?type=video&rendition=720p&token=qT0wkqI4J9mZaJJnI-TOXA&expires=1801855041&edge=sc-u9-01&scz=1&cf=1","c":"Film","p":"https://www.luckyred.it/wp-content/uploads/2021/10/iosonobabbonatale_manifestoweb.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/uPspRqWtWhLFGkrW1Lkv3XFXxSG.jpg"},
+    {"t":"Iqbal","l":"https://vimeo.com/621566776?fl=pl&fe=cm","c":"Film","p":"https://m.media-amazon.com/images/M/MV5BZjE5YmYxYzItYWIxMy00MDJmLTk1NjItOTY0ODRlZTUyNDNiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/nfmqhIjL0wGDh9NTE1QxdWRoLWn.jpg"}
+  ];
+
+  // Dati Admin Offuscati
+  const _adminData = [
+    {"t":"coyote vs ACME","l":"https://vixcloud.cc/playlist/802504?cf=1&token=d6687184b6c47d0dfc71332fb8eb8701&expires=1801911385&scz=1&lang=it","a":null,"c":"Film","p":"https://s3.amazonaws.com/nightjarprod/content/uploads/sites/329/2026/08/18125113/orkLtdgMGiO9rTVMqJ1kKwrnup1-scaled.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/rueyXwlewVPAP5NkqCUJx4RjhqB.jpg"},
+    {"t":"Il Gladiatore II","l":"https://vixcloud.cc/playlist/277319?cf=1&token=bda4b4fb2b46e0e56ee0390294bc8d7f&expires=1801912255&scz=1&lang=it","a":null,"c":"Film","p":"https://eaglepictures.com/upload/film/locandina-1727168677-il-gladiatore-II-locandina.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/8mjYwWT50GkRrrRdyHzJorfEfcl.jpg"},
+    {"t":"Super Mario Bros","l":"https://vixcloud.cc/playlist/696342?cf=1&token=0f585e9f80bd795088adb960856c7b7d&expires=1801922466&scz=1&lang=it","a":null,"c":"Film","p":"https://m.media-amazon.com/images/I/91zqGNzwk5L._AC_UF1000,1000_QL80_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/iJQIbOPm81fPEGKt5BPuZmfnA54.jpg"},
+    {"t":"Nut Job 2","l":"https://vixcloud.cc/playlist/280493?type=video&rendition=720p&token=rlC_gF5nSKipPlqce3t1IQ&expires=1801933820&edge=sc-u11-01&scz=1&cf=1","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/dzyLt1UZZoLWn6aQEcJLyfutkuf.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/bd1X5nNrrAHVGG0MxsAeCOPPh1w.jpg"},
+    {"t":"Robinson Crusoe","l":"https://vixcloud.cc/playlist/269718?cf=1&token=16710474931e6c47a04f3799ba99ef81&expires=1801934564&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/oW2CeCoFJKD57iyml0vWGRKKPaI.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/iNpFgFgeD8u00HyloswG2l6L5OV.jpg"},
+    {"t":"Cicogne in missione","l":"https://vixcloud.cc/playlist/262928?cf=1&token=109e58c06e813ccda192e31045a747d7&expires=1801935255&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/2BxLZPzxbSow2jfkF2cD8mnNTwD.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/3dhuShnYmB0UOQrn8v8gT9DBf0T.jpg"},
+    {"t":"Prendi il volo","l":"https://vixcloud.cc/playlist/203865?cf=1&token=af1b4c45a2570884b22055452a1ca634&expires=1801935688&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/k9GFFjNLMUOE5bquhjx5c6QQcvi.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/d1ECsrOqB17DamTMPtiUTd6HdXd.jpg"}
+  ];
+
   let currentVideos = [];
   let currentHeroIndex = 0;
   let heroInterval;
   let isAdmin = false;
 
-  const SECRET_ADMIN_JSON = "streambox-secure-admin-v1.json";
   const HASH_ADMIN = "baab21c44235662f696517463f98ed23adda514481acb9b32324bbddd649f262";
   const HASH_USER  = "0884781d5df94048bb4ea4359a0e0c1dc94de1c8d6982cf2c3253e9cbdb2a7f7";
 
@@ -190,23 +181,28 @@
   if(savedRole === 'admin') { isAdmin = true; document.getElementById('loginScreen').style.display = 'none'; document.getElementById('adminPanel').style.display = 'block'; loadLibrary(); }
   else if(savedRole === 'user') { isAdmin = false; document.getElementById('loginScreen').style.display = 'none'; loadLibrary(); }
 
-  async function loadLibrary() {
+  // Mappa chiavi offuscate -> leggibili
+  function mapData(raw) {
+    return raw.map(v => ({
+      titolo: v.t, link: v.l, audio: v.a || null, categoria: v.c, copertina: v.p, poster_hero: v.h
+    }));
+  }
+
+  function loadLibrary() {
     if (isAdmin) {
-      try {
-        const res = await fetch(SECRET_ADMIN_JSON);
-        if(res.ok) {
-          currentVideos = await res.json();
-          localStorage.setItem('adminPrivateList', JSON.stringify(currentVideos));
-        } else { currentVideos = JSON.parse(localStorage.getItem('adminPrivateList') || '[]'); }
-      } catch(e) { currentVideos = JSON.parse(localStorage.getItem('adminPrivateList') || '[]'); }
+      let stored = JSON.parse(localStorage.getItem('adminPrivateList') || '[]');
+      if (stored.length === 0) {
+        stored = mapData(_adminData);
+        localStorage.setItem('adminPrivateList', JSON.stringify(stored));
+      }
+      currentVideos = stored;
       document.getElementById('listTitle').textContent = 'Libreria Privata (Admin)';
       renderVideos(currentVideos); startHeroSlider();
     } else {
-      fetch('videos.json').then(r => r.json()).then(data => {
-        currentVideos = data;
-        document.getElementById('listTitle').textContent = 'Tutti i Video';
-        renderVideos(currentVideos); startHeroSlider();
-      }).catch(err => { document.getElementById('videoGrid').innerHTML = '<p style="color:red">Errore videos.json</p>'; });
+      // Dati pubblici già embeddati, nessun fetch!
+      currentVideos = mapData(_publicData);
+      document.getElementById('listTitle').textContent = 'Tutti i Video';
+      renderVideos(currentVideos); startHeroSlider();
     }
   }
 
@@ -217,7 +213,7 @@
     const a = document.getElementById('newAudio').value;
     const c = document.getElementById('newCat').value;
     const p = document.getElementById('newPoster').value;
-    const h = document.getElementById('newHero').value; // Nuovo campo Hero
+    const h = document.getElementById('newHero').value;
     
     if(!t || !l) return alert("Titolo e Link obbligatori!");
     const videoObj = { titolo: t, link: l, audio: a || null, categoria: c, copertina: p, poster_hero: h || null };
@@ -237,7 +233,7 @@
     document.getElementById('newAudio').value = v.audio || '';
     document.getElementById('newCat').value = v.categoria;
     document.getElementById('newPoster').value = v.copertina || '';
-    document.getElementById('newHero').value = v.poster_hero || ''; // Carica poster hero
+    document.getElementById('newHero').value = v.poster_hero || '';
     
     document.getElementById('panelTitle').textContent = '✏️ Modifica Video';
     document.getElementById('editIdDisplay').textContent = index + 1;
@@ -269,10 +265,8 @@
     const bg = document.getElementById('heroBg');
     hero.style.opacity = 0;
     setTimeout(() => {
-      // PRIORITÀ AL POSTER ORIZZONTALE
       const imgUrl = video.poster_hero || video.copertina;
       bg.style.backgroundImage = imgUrl ? `url('${imgUrl}')` : 'linear-gradient(to bottom, #1a1a1a, #0a0a0a)';
-      
       document.getElementById('heroTitle').textContent = video.titolo;
       document.getElementById('heroDesc').textContent = `Categoria: ${video.categoria}`;
       const btn = document.getElementById('heroBtn');
@@ -284,93 +278,4 @@
 
   function startHeroSlider() {
     if(currentVideos.length > 0) {
-      updateHero(currentVideos[0]);
-      heroInterval = setInterval(() => {
-        currentHeroIndex = (currentHeroIndex + 1) % currentVideos.length;
-        updateHero(currentVideos[currentHeroIndex]);
-      }, 6000);
-    }
-  }
-
-  window.cercaVideo = () => {
-    const q = document.getElementById('searchBar').value.toLowerCase().trim();
-    const hero = document.getElementById('heroSection');
-    const listTitle = document.getElementById('listTitle');
-    const backBtn = document.getElementById('navBackBtn');
-    if(q.length > 0) {
-      hero.style.display = 'none'; backBtn.classList.add('visible'); clearInterval(heroInterval);
-      const f = currentVideos.filter(v => v.titolo.toLowerCase().includes(q));
-      listTitle.textContent = `Risultati per "${q}" (${f.length})`;
-      renderVideos(f);
-    } else resetView();
-  };
-
-  window.resetView = () => {
-    document.getElementById('searchBar').value = '';
-    document.getElementById('heroSection').style.display = 'flex';
-    document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata (Admin)' : 'Tutti i Video';
-    document.getElementById('navBackBtn').classList.remove('visible');
-    startHeroSlider(); renderVideos(currentVideos);
-  };
-
-  function renderVideos(list) {
-    const grid = document.getElementById('videoGrid');
-    grid.innerHTML = '';
-    if(list.length === 0) { grid.innerHTML = '<p style="color:#666; grid-column:1/-1; text-align:center; padding:40px;">Nessun video trovato.</p>'; return; }
-    list.forEach((v, i) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      if(isAdmin) card.classList.add('admin-mode');
-      card.onclick = (e) => { if(!e.target.closest('.admin-actions')) openPlayer(v.link, v.audio); };
-      const img = v.copertina || 'https://via.placeholder.com/300x450/222/ff6b1a?text=No+Image';
-      let actions = '';
-      if(isAdmin) {
-        actions = `<div class="admin-actions"><button class="action-btn btn-edit" onclick="event.stopPropagation(); editVideo(${i})" title="Modifica">✎</button><button class="action-btn btn-del" onclick="event.stopPropagation(); deleteVideo(${i})" title="Elimina">✕</button></div>`;
-      }
-      card.innerHTML = `${actions}<div class="thumb"><img src="${img}"><div class="play-icon">▶</div></div><div class="info"><div class="title">${v.titolo}</div><div class="cat">${v.categoria}</div></div>`;
-      grid.appendChild(card);
-    });
-  }
-
-  function getEmbedUrl(url) {
-    let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
-    if(yt) return `https://www.youtube.com/embed/${yt[1]}`;
-    let vm = url.match(/vimeo\.com\/(\d+)/);
-    if(vm) return `https://player.vimeo.com/video/${vm[1]}`;
-    return url;
-  }
-
-  window.openPlayer = (link, audioLink = null) => {
-    const modal = document.getElementById('playerModal');
-    const container = document.getElementById('videoContainer');
-    container.innerHTML = ''; 
-
-    if (link.includes('.m3u8') || link.includes('vixcloud.cc') || link.includes('playlist')) {
-      const video = document.createElement('video');
-      video.controls = true; video.style.width = '100%'; video.style.height = '100%'; video.style.background = '#000';
-      container.appendChild(video);
-      if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-        const hls = new Hls(); hls.loadSource(link); hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(e=>{}));
-      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = link; video.addEventListener('loadedmetadata', () => video.play());
-      }
-    } else if (audioLink) {
-       container.innerHTML = `<div style="position:relative; width:100%; height:100%; background:#000;"><video id="mVid" src="${link}" muted playsinline style="width:100%; height:100%; object-fit:contain;"></video><audio id="mAud" src="${audioLink}" preload="auto"></audio><div style="position:absolute; bottom:20px; left:20px; z-index:10;"><button onclick="document.getElementById('mVid').play(); document.getElementById('mAud').play();" style="background:#ff6b1a; border:none; color:white; padding:10px 20px; border-radius:5px; cursor:pointer;">▶ AVVIA DOPPIO</button></div></div>`;
-      setTimeout(() => { const v=document.getElementById('mVid'); const a=document.getElementById('mAud'); v.play().then(()=>a.play()).catch(e=>{}); }, 500);
-    } else {
-      const embed = getEmbedUrl(link);
-      if(link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) container.innerHTML = `<video src="${embed}" controls autoplay style="width:100%; height:100%;"></video>`;
-      else container.innerHTML = `<iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media" style="width:100%; height:100%; border:none;"></iframe>`;
-    }
-    modal.classList.add('active');
-  };
-
-  window.closePlayer = () => {
-    document.getElementById('playerModal').classList.remove('active');
-    document.getElementById('videoContainer').innerHTML = '';
-  };
-  document.addEventListener('keydown', e => { if(e.key==="Escape") closePlayer(); });
-</script>
-</body>
-</html>
+      updateHero(curren
