@@ -73,7 +73,7 @@
   <div class="login-box">
     <h1 style="color:#ff6b1a; margin-bottom:20px;">StreamBox</h1>
     <input type="password" id="passInput" placeholder="Password..." onkeypress="if(event.key==='Enter') checkPass()">
-    <button onclick="checkPass()">Entra</button>
+    <button onclick="(async()=>await checkPass())()">Entra</button>
     <p id="errorMsg" style="color:red; margin-top:10px; display:none;">Password errata!</p>
   </div>
 </div>
