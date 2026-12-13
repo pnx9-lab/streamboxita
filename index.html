@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamBoxIta 4.2 </title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background: #0a0a0a; color: #fff; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+        
+        /* Header Minimal */
+        header { position: fixed; top: 0; left: 0; right: 0; padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; z-index: 100; background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 100%); }
+        .logo { font-size: 32px; font-weight: 900; color: #ff6b1a; letter-spacing: -1px; text-decoration: none; }
+        .logo span { color: #fff; }
+        
+        .btn-login { 
+            background: #ff6b1a; color: white; border: none; padding: 12px 30px; 
+            border-radius: 30px; font-size: 15px; font-weight: 700; cursor: pointer; 
+            transition: 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-login:hover { background: #ff8533; transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,107,26,0.4); }
+
+        /* Hero Landing */
+        .landing-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 20px; background: radial-gradient(circle at center, #1a1a1a 0%, #0a0a0a 70%); }
+        .landing-hero h1 { font-size: clamp(40px, 8vw, 80px); font-weight: 900; line-height: 1.1; margin-bottom: 20px; background: linear-gradient(to right, #fff, #aaa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .landing-hero p { font-size: clamp(18px, 3vw, 24px); color: #888; max-width: 600px; margin-bottom: 40px; line-height: 1.6; }
+        
+        .features { display: flex; gap: 30px; margin-top: 60px; flex-wrap: wrap; justify-content: center; }
+        .feature { background: #151515; padding: 25px; border-radius: 12px; border: 1px solid #222; width: 250px; text-align: left; }
+        .feature h3 { color: #ff6b1a; margin-bottom: 10px; font-size: 18px; }
+        .feature p { font-size: 14px; color: #666; line-height: 1.5; }
+
+        @media (max-width: 768px) { 
+            header { padding: 20px; } 
+            .features { flex-direction: column; align-items: center; } 
+            .feature { width: 100%; max-width: 350px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="#" class="logo">Stream<span>Box</span></a>
+        <!-- Link diretto alla pagina app -->
+        <a href="app.html" class="btn-login">🔑 Accedi</a>
+    </header>
+
+    <div class="landing-hero">
+        <h1>Il tuo cinema,<br>ovunque tu sia.</h1>
+        <p>Accedi alla tua libreria personale sicura. Gestisci, organizza e guarda i tuoi contenuti preferiti in un'interfaccia progettata per te.</p>
+        
+        <a href="app.html" class="btn-login" style="padding: 16px 40px; font-size: 18px;">Inizia Ora →</a>
+
+        <div class="features">
+            <div class="feature">
+                <h3>🔒 Privato & Sicuro</h3>
+                <p>I tuoi dati sono protetti. Accesso riservato solo a te con autenticazione dedicata.</p>
+            </div>
+            <div class="feature">
+                <h3>⚡ Streaming Veloce</h3>
+                <p>Player ottimizzato per VixCloud, YouTube e Vimeo. Nessuna attesa, solo visione.</p>
+            </div>
+            <div class="feature">
+                <h3>🎨 Design Premium</h3>
+                <p>Interfaccia cinematografica con slider dinamici e poster ad alta risoluzione.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
