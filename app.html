@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StreamBox 4.4 </title>
+<title>StreamBox 4.6</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<!-- LIBRERIA LOCALE PER FUNZIONARE OFFLINE -->
+<script src="hls.min.js"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
@@ -211,8 +212,8 @@
     {"t":"Edison","l":"https://vixcloud.cc/playlist/310252?cf=0&token=c2254a59d639f7049bf254c182e60ffb&expires=1802548855&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/ytYXPgE58rrBwg3DbEb53wlKecj.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/jypNy38bThNz4K6IWDoE7h0xlP2.jpg"},
     {"t":"c'è ancora domani","l":"https://vixcloud.cc/playlist/191251?type=video&rendition=720p&token=pUkSaqecL0PXw9Hioro3SQ&expires=1801865125&edge=sc-u17-01&scz=1&cf=1","c":"Film","p":"https://www.impawards.com/intl/italy/2023/posters/ce_ancora_domani.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/fNXUCk54vGcoKr34olN14ohUSFY.jpg"},
     {"t":"Mia","l":"https://vixcloud.cc/playlist/787230?type=video&rendition=720p&token=EkQLfNxnDZBad24SvD8wTA&expires=1801864999&edge=sc-u20-01&scz=1&cf=1","c":"Film","p":"https://a.ltrbxd.com/resized/film-poster/9/6/5/5/9/3/965593-mia-2023-0-230-0-345-crop.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/A0o5gGHzumZMmDLQFCPNCV5uXqw.jpg"},
-    {"t":"io sono babbo natale","l":"https://vixcloud.cc/playlist/76940?type=video&rendition=720p&token=qT0wkqI4J9mZaJJnI-TOXA&expires=1801855041&edge=sc-u9-01&scz=1&cf=1","c":"Film","p":"https://www.luckyred.it/wp-content/uploads/2021/10/iosonobabbonatale_manifestoweb.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/uPspRqWtWhLFGkrW1Lkv3XFXxSG.jpg"},
-    {"t":"Iqbal","l":"https://vimeo.com/621566776?fl=pl&fe=cm","c":"Film","p":"https://m.media-amazon.com/images/M/MV5BZjE5YmYxYzItYWIxMy00MDJmLTk1NjItOTY0ODRlZTUyNDNiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/nfmqhIjL0wGDh9NTE1QxdWRoLWn.jpg"},
+    {"t":"io sono babbo natale","l":"https://vixcloud.cc/playlist/76940?type=video&rendition=720p&token=qT0wkqI4J9mZaJJnI-TOXA&expires=1801855041&edge=sc-u9-01&scz=1&cf=1","c":"Film","p":"https://www.luckyred.it/wp-content/uploads/2021/10/iosonobabbonatale_manifestoweb.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/uPspRqWtWhLFGkrW1Lkv3XFXxSG.jpg
+{"t":"Iqbal","l":"https://vimeo.com/621566776?fl=pl&fe=cm","c":"Film","p":"https://m.media-amazon.com/images/M/MV5BZjE5YmYxYzItYWIxMy00MDJmLTk1NjItOTY0ODRlZTUyNDNiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/nfmqhIjL0wGDh9NTE1QxdWRoLWn.jpg"},
     {"t":"A Beautiful Mind","l":"https://vixcloud.cc/playlist/206263?cf=0&token=b2a64eebc17ce35dece441b6ad0179dc&expires=1802263578&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/bsVAjDLllFLEkuS1HwU96bbvkw5.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/hCJFWTPghXCwwSpvPpAoIB8318Q.jpg"}
   ];
   const _defaultAdmin = [
@@ -411,9 +412,10 @@
       const card = document.createElement('div');
       card.className = 'card' + (isEditMode ? ' edit-mode' : '');
       
+      // Passiamo il titolo alla funzione openPlayer per il resume univoco
       card.onclick = (e) => { 
         if(e.target.closest('.admin-actions')) return; 
-        if(!isEditMode) openPlayer(v.link, v.audio, v.titolo); // Passiamo il titolo!
+        if(!isEditMode) openPlayer(v.link, v.audio, v.titolo); 
       };
       
       const img = v.copertina || 'https://via.placeholder.com/300x450/111/ff6b1a?text=No+Image';
@@ -449,7 +451,8 @@
       document.getElementById('heroDesc').textContent = `Categoria: ${video.categoria}`;
       const btn = document.getElementById('heroBtn');
       btn.style.display = 'inline-flex';
-      btn.onclick = () => openPlayer(video.link, video.audio, video.titolo); // Passiamo il titolo!
+      // Anche qui passiamo il titolo
+      btn.onclick = () => openPlayer(video.link, video.audio, video.titolo); 
       hero.style.opacity = 1;
     }, 500);
   }
@@ -495,14 +498,14 @@
   }
 
   // ==========================================
-  // PLAYER CON RESUME UNIVOCO PER TITOLO
+  // PLAYER CON RESUME UNIVOCO PER TITOLO (OFFLINE SAFE)
   // ==========================================
   window.openPlayer = (link, audioLink = null, filmTitle = "Unknown") => {
     const modal = document.getElementById('playerModal');
     const container = document.getElementById('videoContainer');
     container.innerHTML = ''; 
 
-    // Usiamo il TITOLO come ID univoco (sanificato per localStorage)
+    // Genera ID sicuro dal titolo per localStorage
     const safeId = filmTitle.replace(/[^a-zA-Z0-9]/g, '_');
     const resumeKey = `resume_${safeId}`;
 
@@ -522,7 +525,7 @@
         }
       }, 5000);
 
-      // PULISCI ALLA CHIUSURA
+      // PULISCI ALLA CHIUSURA E SALVA ULTIMO TIMESTAMP
       const originalClose = window.closePlayer;
       window.closePlayer = () => {
         clearInterval(saveInterval);
