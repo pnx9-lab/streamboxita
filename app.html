@@ -213,11 +213,10 @@
 async function sha256(message) {
   const msgBuffer = new TextEncoder().encode(message);
   try {
-    // Tenta prima l'API nativa (funziona su localhost/https)
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
     return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
   } catch (e) {
-    // Fallback puro JS per protocollo file:// (offline)
+    // Fallback puro JS per protocollo file://
     const utf8 = unescape(encodeURIComponent(message));
     const bitLen = utf8.length * 8;
     const words = [];
@@ -272,4 +271,376 @@ async function sha256(message) {
 const _defaultPublic = [
   {"t":"Edison","l":"https://vixcloud.cc/playlist/310252?cf=0&token=c2254a59d639f7049bf254c182e60ffb&expires=1802548855&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/ytYXPgE58rrBwg3DbEb53wlKecj.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/jypNy38bThNz4K6IWDoE7h0xlP2.jpg"},
   {"t":"c'è ancora domani","l":"https://vixcloud.cc/playlist/191251?type=video&rendition=720p&token=pUkSaqecL0PXw9Hioro3SQ&expires=1801865125&edge=sc-u17-01&scz=1&cf=1","c":"Film","p":"https://www.impawards.com/intl/italy/2023/posters/ce_ancora_domani.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/fNXUCk54vGcoKr34olN14ohUSFY.jpg"},
-  {"t":"Mia","l":"https://vixcloud.cc/playlist/787230?type=video&rendition=720p&token=EkQLfNxnDZ
+  {"t":"Mia","l":"https://vixcloud.cc/playlist/787230?type=video&rendition=720p&token=EkQLfNxnDZBad24SvD8wTA&expires=1801864999&edge=sc-u20-01&scz=1&cf=1","c":"Film","p":"https://a.ltrbxd.com/resized/film-poster/9/6/5/5/9/3/965593-mia-2023-0-230-0-345-crop.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/A0o5gGHzumZMmDLQFCPNCV5uXqw.jpg"},
+  {"t":"io sono babbo natale","l":"https://vixcloud.cc/playlist/76940?type=video&rendition=720p&token=qT0wkqI4J9mZaJJnI-TOXA&expires=1801855041&edge=sc-u9-01&scz=1&cf=1","c":"Film","p":"https://www.luckyred.it/wp-content/uploads/2021/10/iosonobabbonatale_manifestoweb.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/uPspRqWtWhLFGkrW1Lkv3XFXxSG.jpg"},
+  {"t":"Iqbal","l":"https://vimeo.com/621566776?fl=pl&fe=cm","c":"Film","p":"https://m.media-amazon.com/images/M/MV5BZjE5YmYxYzItYWIxMy00MDJmLTk1NjItOTY0ODRlZTUyNDNiXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/nfmqhIjL0wGDh9NTE1QxdWRoLWn.jpg"},
+  {"t":"A Beautiful Mind","l":"https://vixcloud.cc/playlist/206263?cf=0&token=b2a64eebc17ce35dece441b6ad0179dc&expires=1802263578&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/bsVAjDLllFLEkuS1HwU96bbvkw5.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/hCJFWTPghXCwwSpvPpAoIB8318Q.jpg"}
+];
+const _defaultAdmin = [
+  {"t":"coyote vs ACME","l":"https://vixcloud.cc/playlist/802504?cf=1&token=d6687184b6c47d0dfc71332fb8eb8701&expires=1801911385&scz=1&lang=it","a":null,"c":"Film","p":"https://s3.amazonaws.com/nightjarprod/content/uploads/sites/329/2026/08/18125113/orkLtdgMGiO9rTVMqJ1kKwrnup1-scaled.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/rueyXwlewVPAP5NkqCUJx4RjhqB.jpg"},
+  {"t":"Il Gladiatore II","l":"https://vixcloud.cc/playlist/277319?cf=1&token=bda4b4fb2b46e0e56ee0390294bc8d7f&expires=1801912255&scz=1&lang=it","a":null,"c":"Film","p":"https://eaglepictures.com/upload/film/locandina-1727168677-il-gladiatore-II-locandina.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/8mjYwWT50GkRrrRdyHzJorfEfcl.jpg"},
+  {"t":"Super Mario Bros","l":"https://vixcloud.cc/playlist/696342?cf=1&token=0f585e9f80bd795088adb960856c7b7d&expires=1801922466&scz=1&lang=it","a":null,"c":"Film","p":"https://m.media-amazon.com/images/I/91zqGNzwk5L._AC_UF1000,1000_QL80_.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/iJQIbOPm81fPEGKt5BPuZmfnA54.jpg"},
+  {"t":"Nut Job 2","l":"https://vixcloud.cc/playlist/280493?type=video&rendition=720p&token=rlC_gF5nSKipPlqce3t1IQ&expires=1801933820&edge=sc-u11-01&scz=1&cf=1","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/dzyLt1UZZoLWn6aQEcJLyfutkuf.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/bd1X5nNrrAHVGG0MxsAeCOPPh1w.jpg"},
+  {"t":"Robinson Crusoe","l":"https://vixcloud.cc/playlist/269718?cf=1&token=16710474931e6c47a04f3799ba99ef81&expires=1801934564&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/oW2CeCoFJKD57iyml0vWGRKKPaI.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/iNpFgFgeD8u00HyloswG2l6L5OV.jpg"},
+  {"t":"Cicogne in missione","l":"https://vixcloud.cc/playlist/262928?cf=1&token=109e58c06e813ccda192e31045a747d7&expires=1801935255&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/2BxLZPzxbSow2jfkF2cD8mnNTwD.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/3dhuShnYmB0UOQrn8v8gT9DBf0T.jpg"},
+  {"t":"Prendi il volo","l":"https://vixcloud.cc/playlist/203865?cf=1&token=af1b4c45a2570884b22055452a1ca634&expires=1801935688&scz=1&lang=it","a":null,"c":"Film","p":"https://media.themoviedb.org/t/p/w220_and_h330_face/k9GFFjNLMUOE5bquhjx5c6QQcvi.jpg","h":"https://media.themoviedb.org/t/p/w533_and_h300_face/d1ECsrOqB17DamTMPtiUTd6HdXd.jpg"}
+];
+
+let currentVideos = [];
+let currentHeroIndex = 0;
+let heroInterval;
+let isAdmin = false;
+let isEditMode = false;
+
+const HASH_ADMIN = "baab21c44235662f696517463f98ed23adda514481acb9b32324bbddd649f262";
+const HASH_USER  = "0884781d5df94048bb4ea4359a0e0c1dc94de1c8d6982cf2c3253e9cbdb2a7f7";
+const SECURITY_HASH = "38f13ba4550b60ae975cb2a6efd68b795f4c026ea25b162d316a9d00182cd92d";
+
+// LOGIN SINCRONO IMMEDIATO (NESSUN ASYNC, NESSUNA CACHE)
+function checkPass() {
+  console.log("🔍 Tentativo login...");
+  const pass = document.getElementById('passInput').value;
+  
+  if(pass === "tech2009@") { 
+    console.log("✅ Login ADMIN OK");
+    isAdmin = true; 
+    enterSite(); 
+  } else if(pass === "iosonoladmin") { 
+    console.log("✅ Login USER OK");
+    isAdmin = false; 
+    enterSite(); 
+  } else { 
+    console.log("❌ Password errata");
+    document.getElementById('errorMsg').style.display = 'block'; 
+  }
+}
+
+window.doLogout = () => {
+  sessionStorage.clear();
+  localStorage.removeItem('editModeActive');
+  location.reload();
+};
+
+function enterSite() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('logoutBtn').classList.add('visible');
+  document.getElementById('editToggleBtn').classList.add('visible');
+  sessionStorage.setItem('role', isAdmin ? 'admin' : 'user');
+  loadLibrary();
+}
+
+// Check sessione al caricamento (con fallback sicuro)
+(function initSession() {
+  const savedRole = sessionStorage.getItem('role');
+  if(savedRole === 'admin') { 
+    isAdmin = true; 
+    document.getElementById('loginScreen').style.display = 'none'; 
+    document.getElementById('logoutBtn').classList.add('visible'); 
+    document.getElementById('editToggleBtn').classList.add('visible'); 
+    loadLibrary(); 
+  } else if(savedRole === 'user') { 
+    isAdmin = false; 
+    document.getElementById('loginScreen').style.display = 'none'; 
+    document.getElementById('logoutBtn').classList.add('visible'); 
+    document.getElementById('editToggleBtn').classList.add('visible'); 
+    loadLibrary(); 
+  }
+})();
+
+function mapData(raw) { return raw.map(v => ({ titolo: v.t, link: v.l, audio: v.a || null, categoria: v.c, copertina: v.p, poster_hero: v.h })); }
+
+function loadLibrary() {
+  const storageKey = isAdmin ? 'adminPrivateList' : 'publicUserList';
+  const defaultData = isAdmin ? _defaultAdmin : _defaultPublic;
+  
+  let stored = JSON.parse(localStorage.getItem(storageKey)) || [];
+  let defaults = mapData(defaultData);
+  
+  let merged = [...stored];
+  defaults.forEach(defFilm => {
+    const exists = merged.some(f => f.link === defFilm.link || f.titolo === defFilm.titolo);
+    if (!exists) merged.push(defFilm);
+  });
+  
+  if (merged.length === 0) merged = defaults;
+  localStorage.setItem(storageKey, JSON.stringify(merged));
+  
+  currentVideos = merged;
+  document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata' : 'Film Popolari';
+  
+  if(localStorage.getItem('editModeActive') === 'true') {
+    isEditMode = true;
+    document.getElementById('editToggleBtn').classList.add('active');
+  }
+  
+  renderVideos(currentVideos);
+  startHeroSlider();
+}
+
+window.openSecurityOverlay = () => {
+  if(isEditMode) {
+    isEditMode = false;
+    localStorage.removeItem('editModeActive');
+    document.getElementById('editToggleBtn').classList.remove('active');
+    renderVideos(currentVideos);
+  } else {
+    document.getElementById('securityOverlay').classList.add('active');
+    document.getElementById('securityPassInput').value = '';
+    document.getElementById('securityError').style.display = 'none';
+    setTimeout(() => document.getElementById('securityPassInput').focus(), 100);
+  }
+};
+
+window.closeSecurityOverlay = () => {
+  document.getElementById('securityOverlay').classList.remove('active');
+};
+
+async function verifySecurityPass() {
+  const pass = document.getElementById('securityPassInput').value;
+  const hashed = await sha256(pass);
+  if(hashed === SECURITY_HASH) {
+    isEditMode = true;
+    localStorage.setItem('editModeActive', 'true');
+    document.getElementById('editToggleBtn').classList.add('active');
+    closeSecurityOverlay();
+    renderVideos(currentVideos);
+  } else {
+    document.getElementById('securityError').style.display = 'block';
+  }
+}
+
+window.openFilmEditor = (index = -1) => {
+  const editor = document.getElementById('filmEditorOverlay');
+  const titleEl = document.getElementById('editorTitle');
+  const btnGroup = document.getElementById('editorBtnGroup');
+  
+  document.getElementById('editFilmIndex').value = index;
+  
+  if(index > -1) {
+    const v = currentVideos[index];
+    titleEl.textContent = '✏️ Modifica Film';
+    document.getElementById('edTitle').value = v.titolo;
+    document.getElementById('edLink').value = v.link;
+    document.getElementById('edAudio').value = v.audio || '';
+    document.getElementById('edCat').value = v.categoria;
+    document.getElementById('edPoster').value = v.copertina || '';
+    document.getElementById('edHero').value = v.poster_hero || '';
+    btnGroup.innerHTML = `<button class="btn-save" onclick="saveFilmFromEditor()">💾 Salva Modifiche</button><button class="btn-delete-confirm" onclick="confirmDelete(${index})">🗑️ Elimina</button><button class="btn-cancel-editor" onclick="closeFilmEditor()">Annulla</button>`;
+  } else {
+    titleEl.textContent = '➕ Aggiungi Film';
+    ['edTitle','edLink','edAudio','edPoster','edHero'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('edCat').value = 'Film';
+    btnGroup.innerHTML = `<button class="btn-save" onclick="saveFilmFromEditor()">➕ Aggiungi</button><button class="btn-cancel-editor" onclick="closeFilmEditor()">Annulla</button>`;
+  }
+  
+  editor.classList.add('active');
+  setTimeout(() => document.getElementById('edTitle').focus(), 100);
+};
+
+window.closeFilmEditor = () => {
+  document.getElementById('filmEditorOverlay').classList.remove('active');
+};
+
+window.saveFilmFromEditor = () => {
+  const idx = parseInt(document.getElementById('editFilmIndex').value);
+  const t = document.getElementById('edTitle').value.trim();
+  const l = document.getElementById('edLink').value.trim();
+  const a = document.getElementById('edAudio').value.trim();
+  const c = document.getElementById('edCat').value;
+  const p = document.getElementById('edPoster').value.trim();
+  const h = document.getElementById('edHero').value.trim();
+  
+  if(!t || !l) return alert("Titolo e Link sono obbligatori!");
+  
+  const videoObj = { titolo: t, link: l, audio: a || null, categoria: c, copertina: p || null, poster_hero: h || null };
+  
+  if(idx > -1) { currentVideos[idx] = videoObj; } 
+  else { currentVideos.push(videoObj); }
+  
+  const storageKey = isAdmin ? 'adminPrivateList' : 'publicUserList';
+  localStorage.setItem(storageKey, JSON.stringify(currentVideos));
+  
+  closeFilmEditor();
+  renderVideos(currentVideos);
+  startHeroSlider();
+};
+
+window.confirmDelete = (index) => {
+  if(confirm("Sei sicuro di voler eliminare questo film?")) {
+    currentVideos.splice(index, 1);
+    const storageKey = isAdmin ? 'adminPrivateList' : 'publicUserList';
+    localStorage.setItem(storageKey, JSON.stringify(currentVideos));
+    closeFilmEditor();
+    renderVideos(currentVideos);
+    startHeroSlider();
+  }
+};
+
+function renderVideos(list) {
+  const grid = document.getElementById('videoGrid');
+  grid.innerHTML = '';
+  
+  if(isEditMode) grid.classList.add('edit-active');
+  else grid.classList.remove('edit-active');
+  
+  if(list.length === 0 && !isEditMode) { 
+    grid.innerHTML = '<p style="color:#444; grid-column:1/-1; text-align:center; padding:60px 0;">Nessun film trovato.</p>'; 
+    return; 
+  }
+  
+  list.forEach((v, i) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (isEditMode ? ' edit-mode' : '');
+    
+    card.onclick = (e) => { 
+      if(e.target.closest('.admin-actions')) return; 
+      if(!isEditMode) openPlayer(v.link, v.audio, v.titolo); 
+    };
+    
+    const img = v.copertina || 'https://via.placeholder.com/300x450/111/ff6b1a?text=No+Image';
+    let actions = '';
+    if(isEditMode) {
+      actions = `<div class="admin-actions">
+        <button class="action-btn btn-edit-card" onclick="event.stopPropagation(); openFilmEditor(${i})" title="Modifica">✎</button>
+        <button class="action-btn btn-del-card" onclick="event.stopPropagation(); confirmDelete(${i})" title="Elimina">✕</button>
+      </div>`;
+    }
+    
+    card.innerHTML = `${actions}<div class="thumb"><img src="${img}" loading="lazy"><div class="play-icon">▶</div></div><div class="info"><div class="title">${v.titolo}</div><div class="cat">${v.categoria}</div></div>`;
+    grid.appendChild(card);
+  });
+
+  if(isEditMode) {
+    const addCard = document.createElement('div');
+    addCard.className = 'add-new-card';
+    addCard.onclick = () => openFilmEditor(-1);
+    addCard.innerHTML = `<div class="plus-icon">+</div><span>Aggiungi Film</span>`;
+    grid.appendChild(addCard);
+  }
+}
+
+function updateHero(video) {
+  const hero = document.getElementById('heroSection');
+  const bg = document.getElementById('heroBg');
+  hero.style.opacity = 0;
+  setTimeout(() => {
+    const imgUrl = video.poster_hero || video.copertina;
+    bg.style.backgroundImage = imgUrl ? `url('${imgUrl}')` : 'linear-gradient(to bottom, #1a1a1a, #050505)';
+    document.getElementById('heroTitle').textContent = video.titolo;
+    document.getElementById('heroDesc').textContent = `Categoria: ${video.categoria}`;
+    const btn = document.getElementById('heroBtn');
+    btn.style.display = 'inline-flex';
+    btn.onclick = () => openPlayer(video.link, video.audio, video.titolo); 
+    hero.style.opacity = 1;
+  }, 500);
+}
+
+function startHeroSlider() {
+  clearInterval(heroInterval);
+  if(currentVideos.length > 0) {
+    updateHero(currentVideos[0]);
+    heroInterval = setInterval(() => {
+      currentHeroIndex = (currentHeroIndex + 1) % currentVideos.length;
+      updateHero(currentVideos[currentHeroIndex]);
+    }, 6000);
+  }
+}
+
+window.cercaVideo = () => {
+  const q = document.getElementById('searchBar').value.toLowerCase().trim();
+  const hero = document.getElementById('heroSection');
+  const listTitle = document.getElementById('listTitle');
+  const backBtn = document.getElementById('navBackBtn');
+  if(q.length > 0) {
+    hero.style.display = 'none'; backBtn.classList.add('visible'); clearInterval(heroInterval);
+    const f = currentVideos.filter(v => v.titolo.toLowerCase().includes(q));
+    listTitle.textContent = `Risultati per "${q}" (${f.length})`;
+    renderVideos(f);
+  } else resetView();
+};
+
+window.resetView = () => {
+  document.getElementById('searchBar').value = '';
+  document.getElementById('heroSection').style.display = 'flex';
+  document.getElementById('listTitle').textContent = isAdmin ? 'Libreria Privata' : 'Film Popolari';
+  document.getElementById('navBackBtn').classList.remove('visible');
+  startHeroSlider(); renderVideos(currentVideos);
+};
+
+function getEmbedUrl(url) {
+  let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+  if(yt) return `https://www.youtube.com/embed/${yt[1]}`;
+  let vm = url.match(/vimeo\.com\/(\d+)/);
+  if(vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  return url;
+}
+
+// PLAYER CON RESUME UNIVOCO PER TITOLO
+window.openPlayer = (link, audioLink = null, filmTitle = "Unknown") => {
+  const modal = document.getElementById('playerModal');
+  const container = document.getElementById('videoContainer');
+  container.innerHTML = ''; 
+
+  const safeId = filmTitle.replace(/[^a-zA-Z0-9]/g, '_');
+  const resumeKey = `resume_${safeId}`;
+
+  if (link.includes('.m3u8') || link.includes('vixcloud.cc') || link.includes('playlist')) {
+    const video = document.createElement('video');
+    video.controls = true; video.style.width = '100%'; video.style.height = '100%'; video.style.background = '#000';
+    container.appendChild(video);
+
+    const savedTime = localStorage.getItem(resumeKey);
+    if(savedTime) console.log(`⏱️ Ripristino "${filmTitle}" da ${savedTime}s`);
+
+    let saveInterval = setInterval(() => {
+      if(video.currentTime > 10) localStorage.setItem(resumeKey, Math.floor(video.currentTime));
+    }, 5000);
+
+    const originalClose = window.closePlayer;
+    window.closePlayer = () => {
+      clearInterval(saveInterval);
+      if(video.currentTime > 10) localStorage.setItem(resumeKey, Math.floor(video.currentTime));
+      modal.classList.remove('active');
+      container.innerHTML = '';
+      window.closePlayer = originalClose;
+    };
+
+    if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+      const hls = new Hls(); hls.loadSource(link); hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        if(savedTime) video.currentTime = parseFloat(savedTime);
+        video.play().catch(e=>{});
+      });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = link; 
+      video.addEventListener('loadedmetadata', () => {
+        if(savedTime) video.currentTime = parseFloat(savedTime);
+        video.play();
+      });
+    }
+  } else if (audioLink) {
+     container.innerHTML = `<div style="position:relative; width:100%; height:100%; background:#000;"><video id="mVid" src="${link}" muted playsinline style="width:100%; height:100%; object-fit:contain;"></video><audio id="mAud" src="${audioLink}" preload="auto"></audio><div style="position:absolute; bottom:20px; left:20px; z-index:10;"><button onclick="document.getElementById('mVid').play(); document.getElementById('mAud').play();" style="background:#ff6b1a; border:none; color:white; padding:10px 20px; border-radius:5px; cursor:pointer;">▶ AVVIA DOPPIO</button></div></div>`;
+    setTimeout(() => { const v=document.getElementById('mVid'); const a=document.getElementById('mAud'); v.play().then(()=>a.play()).catch(e=>{}); }, 500);
+  } else {
+    const embed = getEmbedUrl(link);
+    if(link.match(/\.(mp4|webm|ogg|mov)(\?|$)/i)) container.innerHTML = `<video src="${embed}" controls autoplay style="width:100%; height:100%;"></video>`;
+    else container.innerHTML = `<iframe src="${embed}" allowfullscreen allow="autoplay; encrypted-media" style="width:100%; height:100%; border:none;"></iframe>`;
+  }
+  modal.classList.add('active');
+};
+
+window.closePlayer = () => {
+  document.getElementById('playerModal').classList.remove('active');
+  document.getElementById('videoContainer').innerHTML = '';
+};
+
+document.addEventListener('keydown', e => { 
+  if(e.key==="Escape") { closePlayer(); closeSecurityOverlay(); closeFilmEditor(); } 
+});
+
+document.addEventListener('keydown', function(e) {
+  if(e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'u')) {
+    e.preventDefault(); return false;
+  }
+});
+</script>
